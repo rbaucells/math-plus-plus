@@ -218,4 +218,8 @@ DEFINE_CLEAN_OBJECT_CASTER(PyDenseMatrixLike, "DenseMatrixLike")
 DEFINE_CLEAN_OBJECT_CASTER(PyVectorLike, "VectorLike")
 DEFINE_CLEAN_OBJECT_CASTER(PyDenseVectorLike, "DenseVectorLike")
 
+DEFINE_CLEAN_OBJECT_CASTER(PySparseVectorLike, "SparseVectorLike")
+DEFINE_CLEAN_OBJECT_CASTER(PyCooSparseVectorLike, "CooSparseVectorLike")
+DEFINE_CLEAN_OBJECT_CASTER(PyDokSparseVectorLike, "DokSparseVectorLike")
+
 #endif //MATHPY_PYTHON_BINDINGS_MAIN_H
