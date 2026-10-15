@@ -147,6 +147,7 @@ py::dtype get_dtype(py::handle obj);
 EType get_etype(py::handle obj);
 
 std::tuple<py::dtype, EType, std::size_t> get_sequence_info(py::sequence sequence);
+std::tuple<py::dtype, EType, std::size_t> get_sequence_info_pairs(py::sequence sequence);
 std::tuple<py::dtype, EType, std::size_t, std::size_t> get_sequence_info_2d(py::sequence sequence);
 std::tuple<py::dtype, EType, std::size_t> get_array_info(py::array array);
 std::tuple<py::dtype, EType, std::size_t, std::size_t> get_array_info_2d(py::array array);

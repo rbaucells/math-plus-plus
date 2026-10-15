@@ -248,6 +248,40 @@ std::tuple<py::dtype, EType, std::size_t> get_sequence_info(const py::sequence s
     return {dt, et, size};
 }
 
+std::tuple<py::dtype, EType, std::size_t> get_sequence_info_pairs(const py::sequence sequence) {
+    EType et = EType::none;
+    const std::size_t size = sequence.size();
+
+    py::tuple dtypes(size);
+
+    std::size_t i = 0;
+    for (auto element : sequence) {
+        if (is_actually_sequence(element)) {
+            throw py::type_error("Cannot get 1d sequence info on non-1d sequence of pairs");
+        }
+
+        if (!py::isinstance<py::tuple>(element)) {
+            throw py::type_error("Cannot get 1d sequence info on sequence not of tuples");
+        }
+
+        py::tuple tuple = element;
+
+        if (tuple.size() != 2) {
+            throw py::type_error("Cannot get 1d sequence info on sequence not of pairs");
+        }
+
+        dtypes[i] = get_dtype(*tuple.begin());
+        et |= get_etype(*tuple.begin());
+
+        ++i;
+    }
+
+    const py::module_ np = py::module_::import("numpy");
+    const py::dtype dt = py::cast<py::dtype>(np.attr("result_type")(*dtypes));
+
+    return {dt, et, size};
+}
+
 std::tuple<py::dtype, EType, std::size_t, std::size_t>  get_sequence_info_2d(const py::sequence sequence) {
     EType et = EType::none;
     const std::size_t size = sequence.size();

@@ -43,8 +43,7 @@ struct CooSparseVector {
      *
      * @param n Size of constructed vector.
      */
-    explicit CooSparseVector(const std::size_t n) : n_(n), nnz_(0), values_(new T[0]), indices_(new std::size_t[0]) {
-    }
+    explicit CooSparseVector(const std::size_t n) : n_(n), nnz_(0), values_(new T[0]), indices_(new std::size_t[0]) {}
 
     /**
      * @brief Initializer list constructor.
@@ -451,6 +450,46 @@ struct CooSparseVector {
         indices_ = newIndices;
 
         nnz_++;
+    }
+
+    /**
+     * @brief Reshapes the sparse vector to size 'newN'.
+     *
+     * if 'deleteOutOfBounds' is true, O(nnz) time complexity, allocates 'sizeof(std::size_t) * nnz still in vector + sizeof(T) * nnz still in vector' and emits 2x allocation and 2x deallocation.
+     *
+     * @param newN New size of sparse vector
+     * @param deleteOutOfBounds Whether to discard non zero elements that no longer fit in the vector.
+     */
+    void reshape(const std::size_t newN, const bool deleteOutOfBounds = true) {
+        n_ = newN;
+
+        if (deleteOutOfBounds) {
+            for (std::size_t i = 0; i < nnz_; i++) {
+                if (indices_[i] >= newN) {
+                    std::size_t* tempIndices = new std::size_t[nnz_ - (i + 1)];
+                    Telemetry::emit_allocation();
+
+                    std::memcpy(tempIndices, indices_, sizeof(std::size_t) * i);
+
+                    delete[] indices_;
+                    Telemetry::emit_deallocation();
+
+                    indices_ = tempIndices;
+
+                    T* tempValues = new T[nnz_ - (i + 1)];
+                    Telemetry::emit_allocation();
+
+                    std::memcpy(tempValues, values_, sizeof(T) * i);
+
+                    delete[] values_;
+                    Telemetry::emit_deallocation();
+
+                    values_ = tempValues;
+
+                    break;
+                }
+            }
+        }
     }
 
     /**
