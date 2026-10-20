@@ -395,6 +395,66 @@ TEST(coo_sparse_vector_set, given_invalid_index_should_throw) {
     TelemetryTests::asserts({});
 }
 #pragma endregion
+#pragma region reshape
+TEST(coo_sparse_vector_reshape, given_smaller_size_and_delete_should_shrink) {
+    // arrange
+    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
+    const CooSparseVector<float> expected(3, {{1, 0}, {2, 2}});
+    // act
+    const float* beforeValues = a.rawValues();
+    const std::size_t* beforeIndices = a.rawIndices();
+    TelemetryTests::start();
+    a.reshape(3, true);
+    TelemetryTests::end();
+    const float* afterValues = a.rawValues();
+    const std::size_t* afterIndices = a.rawIndices();
+    // assert
+    ASSERT_TRUE(compare(Precision(0.001f), a, expected));
+    ASSERT_TRUE(beforeValues != afterValues);
+    ASSERT_TRUE(beforeIndices != afterIndices);
+    TelemetryTests::asserts({.allocations = 2, .deallocations = 2});
+}
+
+TEST(coo_sparse_vector_reshape, given_smaller_size_and_no_delete_should_shrink_but_data_stays_same) {
+    // arrange
+    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
+    const CooSparseVector<float> expected(3, {{1, 0}, {2, 2}});
+    // act
+    const float* beforeValues = a.rawValues();
+    const std::size_t* beforeIndices = a.rawIndices();
+    TelemetryTests::start();
+    a.reshape(3, false);
+    TelemetryTests::end();
+    const float* afterValues = a.rawValues();
+    const std::size_t* afterIndices = a.rawIndices();
+    // assert
+    ASSERT_TRUE(compare(Precision(0.001f), a, expected));
+    ASSERT_TRUE(beforeValues == afterValues);
+    ASSERT_TRUE(beforeIndices == afterIndices);
+    ASSERT_TRUE(compare(Precision(0.001f), afterValues[2], 4));
+    ASSERT_TRUE(compare(afterIndices[2], 3));
+    TelemetryTests::asserts({});
+}
+
+TEST(coo_sparse_vector_reshape, given_bigger_size_and_delete_should_grow) {
+    // arrange
+    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
+    const CooSparseVector<float> expected(7, {{1, 0}, {2, 2}, {4, 3}});
+    // act
+    const float* beforeValues = a.rawValues();
+    const std::size_t* beforeIndices = a.rawIndices();
+    TelemetryTests::start();
+    a.reshape(7, true);
+    TelemetryTests::end();
+    const float* afterValues = a.rawValues();
+    const std::size_t* afterIndices = a.rawIndices();
+    // assert
+    ASSERT_TRUE(compare(Precision(0.001f), a, expected));
+    ASSERT_TRUE(beforeValues == afterValues);
+    ASSERT_TRUE(beforeIndices == afterIndices);
+    TelemetryTests::asserts({});
+}
+#pragma endregion
 #pragma region nnz
 TEST(coo_sparse_vector_nnz, given_coo_sparse_vector_should_return_nnz) {
     // arrange
