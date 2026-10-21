@@ -42,6 +42,7 @@ PYBIND11_MODULE(mathpy, m) {
     detail.def("get_dtype", &get_dtype, py::arg("obj"));
     detail.def("get_etype", &get_etype, py::arg("obj"));
     detail.def("get_sequence_info", &get_sequence_info, py::arg("sequence"));
+    detail.def("get_sequence_info_pairs", &get_sequence_info_pairs, py::arg("sequence"));
     detail.def("get_sequence_info_2d", &get_sequence_info_2d, py::arg("sequence"));
     detail.def("get_array_info", &get_array_info, py::arg("array"));
     detail.def("get_array_info_2d", &get_array_info_2d, py::arg("array"));
