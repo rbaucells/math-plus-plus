@@ -41,6 +41,19 @@ TEST(coo_sparse_vector_sized_constructor, given_n_should_construct) {
     ASSERT_TRUE(a.rawIndices() != nullptr);
     TelemetryTests::asserts({});
 }
+
+TEST(coo_sparse_vector_sized_constructor, given_n_and_nnz_should_construct) {
+    // act
+    TelemetryTests::start();
+    const CooSparseVector<int> a(4, 3);
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(a.n(), 4));
+    ASSERT_TRUE(compare(a.nnz(), 3));
+    ASSERT_TRUE(a.rawValues() != nullptr);
+    ASSERT_TRUE(a.rawIndices() != nullptr);
+    TelemetryTests::asserts({.allocations = 1});
+}
 #pragma endregion
 #pragma region initializer_list_constructor
 TEST(coo_sparse_vector_initializer_list_constructor, given_n_and_initializer_list_should_construct) {
@@ -269,6 +282,66 @@ TEST(coo_sparse_vector_move_assignment_operator, given_self_should_do_nothing) {
     ASSERT_TRUE(valuesBefore == valuesAfter);
     ASSERT_TRUE(indicesBefore == indicesAfter);
     TelemetryTests::asserts({});
+}
+#pragma endregion
+#pragma region as_type
+TEST(coo_sparse_vector_as_type, given_float_should_convert_to_double) {
+    // arrange
+    const CooSparseVector<float> expected(6, {{2.5f, 1}, {4.21f, 3}});
+    // act
+    TelemetryTests::start();
+    const CooSparseVector<double> result = expected.as_type<double>();
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(result.n(), 6));
+    ASSERT_TRUE(compare(result.nnz(), 2));
+    ASSERT_TRUE(compare(Precision(0.001), result, expected));
+    TelemetryTests::asserts({.copy_constructs = 1, .allocations = 1});
+}
+
+TEST(coo_sparse_vector_as_type, given_int_should_truncate_to_short) {
+    // arrange
+    const CooSparseVector<int> a(6, {{2, 1}, {4, 3}});
+    const CooSparseVector<short> expected(6, {{2, 1}, {4, 3}});
+    // act
+    TelemetryTests::start();
+    const CooSparseVector<short> result = a.as_type<short>();
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(result.n(), 6));
+    ASSERT_TRUE(compare(result.nnz(), 2));
+    ASSERT_TRUE(compare(result, expected));
+    TelemetryTests::asserts({.allocations = 1});
+}
+
+TEST(coo_sparse_vector_as_type, given_complex_double_should_truncate_to_float) {
+    // arrange
+    const CooSparseVector<std::complex<double>> a(6, {{{2.4, -1}, 1}, {-5, 3}});
+    const CooSparseVector<float> expected(6, {{2.4, 1}, {-5, 3}});
+    // act
+    TelemetryTests::start();
+    const CooSparseVector<float> result = a.as_type<float>();
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(result.n(), 6));
+    ASSERT_TRUE(compare(result.nnz(), 2));
+    ASSERT_TRUE(compare(Precision(0.001f), result, expected));
+    TelemetryTests::asserts({.allocations = 1});
+}
+
+TEST(coo_sparse_vector_as_type, given_complex_double_should_truncate_to_complex_float) {
+    // arrange
+    const CooSparseVector<std::complex<double>> a(6, {{{2.4, -1}, 1}, {{-5, 25}, 3}});
+    const CooSparseVector<std::complex<float>> expected(6, {{{2.4, -1}, 1}, {{-5, 25}, 3}});
+    // act
+    TelemetryTests::start();
+    const CooSparseVector<std::complex<float>> result = a.as_type<std::complex<float>>();
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(result.n(), 6));
+    ASSERT_TRUE(compare(result.nnz(), 2));
+    ASSERT_TRUE(compare(Precision(0.001f), result, expected));
+    TelemetryTests::asserts({.allocations = 1});
 }
 #pragma endregion
 #pragma region get

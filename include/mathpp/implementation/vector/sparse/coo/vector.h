@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <span>
 
+#include "vector.h"
+
 /**
  * @brief Owning sparse vector in COO storage format.
  * @tparam T Scalar type of vector elements.
@@ -38,12 +40,25 @@ struct CooSparseVector {
     /**
      * @brief Sized constructor.
      *
-     * Creates a vector of size n with 0 nnz elements.
+     * Creates a vector of size 'n' with 0 nnz elements.
      * Does not allocate memory on heap.
      *
      * @param n Size of constructed vector.
      */
     explicit CooSparseVector(const std::size_t n) : n_(n), nnz_(0), values_(new T[0]), indices_(new std::size_t[0]) {}
+
+    /**
+     * @brief Sized constructor.
+     *
+     * Creates a vector of size 'n' with 'nnz' elements.
+     * Allocates 'sizeof(T) * nnz + sizeof(std::size_t) * nnz' bytes on heap.
+     *
+     * @param n Size of constructed vector.
+     * @param nnz Number of non-zero elements in constructed vector.
+     */
+    explicit CooSparseVector(const std::size_t n, const std::size_t nnz) : n_(n), nnz_(nnz), values_(new T[nnz]), indices_(new std::size_t[nnz]) {
+        Telemetry::emit_allocation();
+    }
 
     /**
      * @brief Initializer list constructor.
@@ -308,6 +323,38 @@ struct CooSparseVector {
         }
 
         return *this;
+    }
+
+    /**
+     * @brief Creates a new vector that is an exact copy of this represented as a DenseVector<U>.
+     * @tparam U Scalar type of new dense vector.
+     * @return Copy of this of type DenseVector<U>.
+     * @warning Does not follow standard conversion rules, will convert any type to any type even if it means losing precision.
+     */
+    template<scalar U>
+    CooSparseVector<U> as_type() const {
+        if constexpr (std::is_same_v<U, T>) {
+            return *this;
+        }
+        else if constexpr (lossless_convertible<T, U>) {
+            return CooSparseVector<U>(*this);
+        }
+        else {
+            CooSparseVector<U> result = CooSparseVector<U>(n(), nnz());
+
+            for (std::size_t i = 0; i < nnz(); i++) {
+                if constexpr (isComplex && real<U>) {
+                    result.rawValues()[i] = static_cast<U>(std::real(values_[i]));
+                }
+                else {
+                    result.rawValues()[i] = static_cast<U>(values_[i]);
+                }
+
+                result.rawIndices()[i] = indices_[i];
+            }
+
+            return result;
+        }
     }
 
     /**
