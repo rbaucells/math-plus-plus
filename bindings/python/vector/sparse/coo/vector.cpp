@@ -16,7 +16,7 @@
 
 namespace py = pybind11;
 
-void sparse_vector_bindings(py::module_& m) {
+void coo_sparse_vector_bindings(py::module_& m) {
     py::class_<Py_CooSparseVector, CooSparseVectorLikeBase>(m, "CooSparseVector")
         .def(py::init([](const py::dtype dt) -> Py_CooSparseVector {
             return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
