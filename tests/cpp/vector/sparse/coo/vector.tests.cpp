@@ -10,7 +10,7 @@
 
 #include "mathpp/implementation/common/compare.h"
 #include "mathpp/implementation/vector/common/asserts.h"
-#include "mathpp/implementation/vector/sparse/common/operators/compare.h"
+#include "mathpp/implementation/vector/sparse/coo/operators/compare.h"
 #include "mathpp/implementation/vector/sparse/coo/vector.h"
 #include "simple_coo_sparse_vector_like.h"
 
