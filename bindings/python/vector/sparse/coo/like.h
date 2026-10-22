@@ -54,7 +54,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
 
     [[nodiscard]] auto indices() const {
         return std::views::iota(0ul, nnz()) | std::views::transform([this](const std::size_t i) -> std::size_t {
-            return py::cast<std::size_t>(this->object.attr("indices")[py::cast(i)]);
+            return py::cast<std::size_t>(this->object.attr("indices")()[py::cast(i)]);
         });
     }
 
@@ -66,7 +66,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
 
     [[nodiscard]] auto values() const {
         return std::views::iota(0ul, nnz()) | std::views::transform([this](const std::size_t i) -> T {
-            return py::cast<std::size_t>(this->object.attr("values")[py::cast(i)]);
+            return py::cast<std::size_t>(this->object.attr("values")()[py::cast(i)]);
         });
     }
 
