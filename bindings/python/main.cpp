@@ -257,10 +257,6 @@ std::tuple<py::dtype, EType, std::size_t> get_sequence_info_pairs(const py::sequ
 
     std::size_t i = 0;
     for (auto element : sequence) {
-        if (is_actually_sequence(element)) {
-            throw py::type_error("Cannot get 1d sequence info on non-1d sequence of pairs");
-        }
-
         if (!py::isinstance<py::tuple>(element)) {
             throw py::type_error("Cannot get 1d sequence info on sequence not of tuples");
         }
