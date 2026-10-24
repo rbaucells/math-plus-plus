@@ -142,10 +142,9 @@ struct DokSparseVectorView {
 
     auto map() const {
         auto start = owner().map().lower_bound(offset());
-        auto end = owner().map().upper_bound(offset() + n());
+        auto end = owner().map().upper_bound(offset() + n() - 1);
 
-        // lambda returns i-th nnz in view
-        return OwnerMapView(*this, std::ranges::subrange(start, std::prev(end)) | std::views::transform([this](const std::pair<std::size_t, T>& i) -> std::pair<std::size_t, T> {
+        return OwnerMapView(*this, std::ranges::subrange(start, end) | std::views::transform([this](const std::pair<std::size_t, T>& i) -> std::pair<std::size_t, T> {
             return {i.first - offset_, i.second};
         }));
     }

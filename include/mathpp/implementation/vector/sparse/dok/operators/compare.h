@@ -20,33 +20,33 @@ template<dok_sparse_vector_like T, dok_sparse_vector_like U, dok_sparse_vector_l
         return false;
     }
 
-    if (!(a.nnz() == b.nnz() && ((b.nnz() == args.nnz()) && ...))) {
-        return false;
-    }
-
-    const std::size_t nnz = a.nnz();
-
     const auto aMap = a.map();
     const auto bMap = b.map();
     const std::tuple maps = std::tuple(args.map()...);
 
     return std::apply([&](const auto&... mapss) {
-        std::tuple its = std::tuple(aMap.begin(), bMap.begin(), mapss.begin()...);
+        std::pair aIts = std::pair(aMap.begin(), aMap.end());
+        std::pair bIts = std::pair(bMap.begin(), bMap.end());
+        std::tuple its = std::tuple((std::pair(mapss.begin(), mapss.end()))...);
 
         return std::apply([&](auto&... itss) {
-            for (std::size_t i = 0; i < nnz; i++) {
-                if (!compare(precision, (*itss).second...)) {
+            for (;;(++(aIts.first), ++(bIts.first), (++(itss.first), ...))) {
+                if (!((aIts.first == aIts.second) == (bIts.first == bIts.second) && (((bIts.first == bIts.second) == (itss.first == itss.second)) && ...))) {
                     return false;
                 }
 
-                if (!compare((*itss).first...)) {
+                if (aIts.first == aIts.second) {
+                    return true;
+                }
+
+                if (!compare(precision, (*(aIts.first)).second, (*(bIts.first)).second, ((*(itss.first)).second)...)) {
                     return false;
                 }
 
-                (++itss, ...);
+                if (!compare((*(aIts.first)).first, (*(bIts.first)).first, ((*(itss.first)).first)...)) {
+                    return false;
+                }
             }
-
-            return true;
         }, its);
     }, maps);
 }
