@@ -15,41 +15,46 @@ template<coo_sparse_vector_like T, coo_sparse_vector_like U, coo_sparse_vector_l
 }
 
 template<coo_sparse_vector_like T, coo_sparse_vector_like U, coo_sparse_vector_like... ARGS> requires has_common_type<typename T::ValueType, typename U::ValueType, typename ARGS::ValueType...>
-[[nodiscard]] bool compare(const Precision<underlying_type_t<std::common_type_t<typename T::ValueType, typename ARGS::ValueType...>>> precision, const T& a, const U& b, const ARGS&... args) {
+[[nodiscard]] bool compare(const Precision<underlying_type_t<std::common_type_t<typename T::ValueType, typename U::ValueType, typename ARGS::ValueType...>>> precision, const T& a, const U& b, const ARGS&... args) {
     if (!(a.n() == b.n() && ((b.n() == args.n()) && ...))) {
         return false;
     }
 
-    if (!(a.nnz() == b.nnz() && ((b.nnz() == args.nnz()) && ...))) {
-        return false;
-    }
+    return [&](const auto& aValues, const auto& bValues, const auto&... argValues) -> bool {
+        return [&](const auto& aIndices, const auto& bIndices, const auto&... argIndices) -> bool {
+            return [&](auto aValuesIts, auto bValuesIts, auto... argValuesIts) -> bool {
+                return [&](auto aIndicesIts, auto bIndicesIts, auto... argIndicesIts) -> bool {
+                    for (;;(++(aValuesIts.first), ++(aIndicesIts.first), ++(bValuesIts.first), ++(bIndicesIts.first), (++(argValuesIts.first), ...), (++(argIndicesIts.first), ...))) {
+                        const bool aValuesEnd = aValuesIts.first == aValuesIts.second;
+                        const bool aIndicesEnd = aIndicesIts.first == aIndicesIts.second;
 
-    const std::size_t nnz = a.nnz();
+                        const bool bValuesEnd = bValuesIts.first == bValuesIts.second;
+                        const bool bIndicesEnd = bIndicesIts.first == bIndicesIts.second;
 
-    const auto aValues = a.values();
-    const auto aIndices = a.indices();
+                        if (aValuesEnd != bValuesEnd || ((bValuesEnd != (argValuesIts.first == argValuesIts.second)) || ...)) {
+                            return false;
+                        }
 
-    const auto bValues = b.values();
-    const auto bIndices = b.indices();
+                        if (aIndicesEnd != bIndicesEnd || ((bIndicesEnd != (argIndicesIts.first == argIndicesIts.second)) || ...)) {
+                            return false;
+                        }
 
-    const std::tuple values = std::tuple(args.values()...);
-    const std::tuple indices = std::tuple(args.indices()...);
+                        if (aValuesEnd || aIndicesEnd) {
+                            return true;
+                        }
 
-    return std::apply([&](const auto&... valuess) -> bool {
-        return std::apply([&](const auto&... indicess) -> bool {
-            for (std::size_t i = 0; i < nnz; i++) {
-                if (!compare(precision, aValues[i], bValues[i], valuess...)) {
-                    return false;
-                }
+                        if (!compare(precision, *aValuesIts.first, *bValuesIts.first, (*argValuesIts.first)...)) {
+                            return false;
+                        }
 
-                if (!compare(aIndices[i], bIndices[i], indicess...)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }, indices);
-    }, values);
+                        if (!compare(*aIndicesIts.first, *bIndicesIts.first, (*argIndicesIts.first)...)) {
+                            return false;
+                        }
+                    }
+                }(std::pair(aIndices.begin(), aIndices.end()), std::pair(bIndices.begin(), bIndices.end()), (std::pair(argIndices.begin(), argIndices.end()))...);
+            }(std::pair(aValues.begin(), aValues.end()), std::pair(bValues.begin(), bValues.end()), (std::pair(argValues.begin(), argValues.end()))...);
+        }(a.indices(), b.indices(), args.indices()...);
+    }(a.values(), b.values(), args.values()...);
 }
 
 template<coo_sparse_vector_like... ARGS> requires has_common_type<typename ARGS::ValueType...>
@@ -74,7 +79,7 @@ struct CooSparseVectorCompareExpr {
     template<sparse_vector_like OTHER> requires has_common_type<typename ARGS::ValueType..., typename OTHER::ValueType>
     CooSparseVectorCompareExpr<ARGS..., OTHER> operator==(const OTHER& other) const {
         return std::apply([&](const auto&... m) {
-            return SparseVectorCompareExpr<ARGS..., OTHER>(precision, m..., other);
+            return CooSparseVectorCompareExpr<ARGS..., OTHER>(precision, m..., other);
         }, this->args);
     }
 
