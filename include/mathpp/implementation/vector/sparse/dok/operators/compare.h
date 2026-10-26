@@ -15,40 +15,35 @@ template<dok_sparse_vector_like T, dok_sparse_vector_like U, dok_sparse_vector_l
 }
 
 template<dok_sparse_vector_like T, dok_sparse_vector_like U, dok_sparse_vector_like... ARGS> requires has_common_type<typename T::ValueType, typename U::ValueType, typename ARGS::ValueType...>
-[[nodiscard]] bool compare(const Precision<underlying_type_t<std::common_type_t<typename T::ValueType, typename ARGS::ValueType...>>> precision, const T& a, const U& b, const ARGS&... args) {
+[[nodiscard]] bool compare(const Precision<underlying_type_t<std::common_type_t<typename T::ValueType, typename U::ValueType, typename ARGS::ValueType...>>> precision, const T& a, const U& b, const ARGS&... args) {
     if (!(a.n() == b.n() && ((b.n() == args.n()) && ...))) {
         return false;
     }
 
-    const auto aMap = a.map();
-    const auto bMap = b.map();
-    const std::tuple maps = std::tuple(args.map()...);
+    return [&](const auto& aMap, const auto& bMap, const auto&... mapss) -> bool {
+        return [&](auto aIts, auto bIts, auto... argIts) -> bool {
+            for (;;(++(aIts.first), ++(bIts.first), (++(argIts.first), ...))) {
+                const bool aEnd = aIts.first == aIts.second;
+                const bool bEnd = bIts.first == bIts.second;
 
-    return std::apply([&](const auto&... mapss) {
-        std::pair aIts = std::pair(aMap.begin(), aMap.end());
-        std::pair bIts = std::pair(bMap.begin(), bMap.end());
-        std::tuple its = std::tuple((std::pair(mapss.begin(), mapss.end()))...);
-
-        return std::apply([&](auto&... itss) {
-            for (;;(++(aIts.first), ++(bIts.first), (++(itss.first), ...))) {
-                if (!((aIts.first == aIts.second) == (bIts.first == bIts.second) && (((bIts.first == bIts.second) == (itss.first == itss.second)) && ...))) {
+                if (aEnd != bEnd || ((bEnd != (argIts.first == argIts.second)) || ...)) {
                     return false;
                 }
 
-                if (aIts.first == aIts.second) {
+                if (aEnd) {
                     return true;
                 }
 
-                if (!compare(precision, (*(aIts.first)).second, (*(bIts.first)).second, ((*(itss.first)).second)...)) {
+                if (!compare(precision, (*(aIts.first)).second, (*(bIts.first)).second, ((*(argIts.first)).second)...)) {
                     return false;
                 }
 
-                if (!compare((*(aIts.first)).first, (*(bIts.first)).first, ((*(itss.first)).first)...)) {
+                if (!compare((*(aIts.first)).first, (*(bIts.first)).first, ((*(argIts.first)).first)...)) {
                     return false;
                 }
             }
-        }, its);
-    }, maps);
+        }(std::pair(aMap.begin(), aMap.end()), std::pair(bMap.begin(), bMap.end()), (std::pair(mapss.begin(), mapss.end()))...);
+    }(a.map(), b.map(), args.map()...);
 }
 
 template<dok_sparse_vector_like... ARGS> requires has_common_type<typename ARGS::ValueType...>
@@ -73,7 +68,7 @@ struct DokSparseVectorCompareExpr {
     template<sparse_vector_like OTHER> requires has_common_type<typename ARGS::ValueType..., typename OTHER::ValueType>
     DokSparseVectorCompareExpr<ARGS..., OTHER> operator==(const OTHER& other) const {
         return std::apply([&](const auto&... m) {
-            return SparseVectorCompareExpr<ARGS..., OTHER>(precision, m..., other);
+            return DokSparseVectorCompareExpr<ARGS..., OTHER>(precision, m..., other);
         }, this->args);
     }
 
