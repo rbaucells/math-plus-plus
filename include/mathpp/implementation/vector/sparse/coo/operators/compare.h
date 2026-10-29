@@ -31,6 +31,10 @@ template<coo_sparse_vector_like T, coo_sparse_vector_like U, coo_sparse_vector_l
                         const bool bValuesEnd = bValuesIts.first == bValuesIts.second;
                         const bool bIndicesEnd = bIndicesIts.first == bIndicesIts.second;
 
+                        if (aValuesEnd != aIndicesEnd) {
+                            return false;
+                        }
+
                         if (aValuesEnd != bValuesEnd || ((bValuesEnd != (argValuesIts.first == argValuesIts.second)) || ...)) {
                             return false;
                         }
@@ -55,6 +59,71 @@ template<coo_sparse_vector_like T, coo_sparse_vector_like U, coo_sparse_vector_l
             }(std::pair(aValues.begin(), aValues.end()), std::pair(bValues.begin(), bValues.end()), (std::pair(argValues.begin(), argValues.end()))...);
         }(a.indices(), b.indices(), args.indices()...);
     }(a.values(), b.values(), args.values()...);
+}
+
+template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ranges::range_value_t<R>> requires coo_sparse_vector_like<std::ranges::range_value_t<R>>
+[[nodiscard]] bool compare(const Precision<underlying_type_t<typename T::ValueType>> precision, const R& args) {
+    if (args.size() < 2) {
+        throw InvalidSizeException("Cannot compare with less than 2 coo sparse vector arguments");
+    }
+
+    const std::size_t n = (*args.begin()).n();
+
+    for (const T& v : args) {
+        if (v.n() != n) {
+            return false;
+        }
+    }
+
+    std::vector<std::pair<decltype(std::begin(args.values())), decltype(std::end(args.values()))>> valuesIts(args.size());
+    std::vector<std::pair<decltype(std::begin(args.indices())), decltype(std::end(args.indices()))>> indicesIts(args.size());
+
+    for (std::size_t i = 0; i < args.size(); i++) {
+        const auto values = args[i].values();
+        const auto indices = args[i].indices();
+        valuesIts[i] = {values.begin(), values.end()};
+        indicesIts[i] = {indices.begin(), indices.end()};
+    }
+
+    for (;;) {
+        const bool aValuesEnd = valuesIts[0].first == valuesIts[0].second;
+        const bool aIndicesEnd = indicesIts[0].first == indicesIts[0].second;
+
+        if (aValuesEnd != aIndicesEnd) {
+            return false;
+        }
+
+        for (std::size_t i = 0; i < args.size(); i++) {
+            if ((valuesIts[i].first == valuesIts[i].second) != aValuesEnd) {
+                return false;
+            }
+
+            if ((indicesIts[i].first == indicesIts[i].second) != aIndicesEnd) {
+                return false;
+            }
+        }
+
+        auto valuesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> T::ValueType {
+            return *valuesIts[ii].first;
+        });
+
+        if (!compare(precision, valuesAccessor)) {
+            return false;
+        }
+
+        auto indicesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> T::ValueType {
+            return *indicesIts[ii].first;
+        });
+
+        if (!compare(indicesAccessor)) {
+            return false;
+        }
+
+        for (std::size_t i = 0; i < args.size(); i++) {
+            ++(valuesIts[i].first);
+            ++(indicesIts[i].first);
+        }
+    }
 }
 
 template<coo_sparse_vector_like... ARGS> requires has_common_type<typename ARGS::ValueType...>
