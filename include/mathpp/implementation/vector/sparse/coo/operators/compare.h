@@ -1,12 +1,13 @@
 #ifndef MATHPP_IMPLEMENTATION_VECTOR_SPARSE_COO_OPERATORS_COMPARE_H
 #define MATHPP_IMPLEMENTATION_VECTOR_SPARSE_COO_OPERATORS_COMPARE_H
 
-#include <type_traits>
 #include <cstddef>
 #include <tuple>
+#include <type_traits>
 #include "../traits.h"
-#include "mathpp/implementation/common/precision.h"
 #include "mathpp/implementation/common/compare.h"
+#include "mathpp/implementation/common/expressions.h"
+#include "mathpp/implementation/common/precision.h"
 #include "mathpp/implementation/common/traits.h"
 
 template<coo_sparse_vector_like T, coo_sparse_vector_like U, coo_sparse_vector_like... ARGS> requires has_common_type<typename T::ValueType, typename U::ValueType, typename ARGS::ValueType...>
@@ -162,5 +163,35 @@ template<coo_sparse_vector_like T, coo_sparse_vector_like U> requires has_common
 CooSparseVectorCompareExpr<T, U> operator==(const T& a, const U& b) {
     return CooSparseVectorCompareExpr<T, U>(Precision(epsilon<underlying_type_t<std::common_type_t<typename T::ValueType, typename U::ValueType>>>()), a, b);
 }
+
+template<coo_sparse_vector_like T>
+struct DynamicCooSparseVectorCompareExpr {
+    std::vector<VectorExprStorage<T>> vector;
+
+    Precision<underlying_type_t<typename T::ValueType>> precision = Precision(epsilon<underlying_type_t<typename T::ValueType>>());
+
+    explicit DynamicCooSparseVectorCompareExpr(std::vector<VectorExprStorage<T>> v) : vector(std::move(v)) {}
+
+    template<typename... Args> requires (std::same_as<std::remove_cvref_t<Args>, VectorExprStorage<T>> && ...)
+    explicit DynamicCooSparseVectorCompareExpr(Args&&... args) : vector{std::forward<Args>(args)...} {}
+
+    [[nodiscard]] bool evaluate() const {
+        return compare(precision, vector);
+    }
+
+    operator bool() const {
+        return evaluate();
+    }
+
+    DynamicCooSparseVectorCompareExpr<T>& add(VectorExprStorage<T> other) {
+        vector.push_back(other);
+        return *this;
+    }
+
+    DynamicCooSparseVectorCompareExpr<T>& add(const Precision<underlying_type_t<typename T::ValueType>>& newPrecision) {
+        precision.value = newPrecision.value;
+        return *this;
+    }
+};
 
 #endif // MATHPP_IMPLEMENTATION_VECTOR_SPARSE_COO_OPERATORS_COMPARE_H
