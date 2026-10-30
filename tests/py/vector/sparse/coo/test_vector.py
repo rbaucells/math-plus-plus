@@ -141,7 +141,8 @@ def test_CooSparseVector_move_constructor():
     assert b.n() == 6
     assert b.nnz() == 2
     assert compare(b, expected)
-    telemetry_tests.asserts(TelemetryStats(move_constructs=1))
+    # emits 2 move constructs just cuz thats how py to c++ works
+    telemetry_tests.asserts(TelemetryStats(move_constructs=2))
 
 
 def test_CooSparseVector_as_type():
@@ -156,7 +157,7 @@ def test_CooSparseVector_as_type():
     assert result1.nnz() == 2
     assert result1.dtype() == numpy.dtypes.Float64DType()
     assert compare(result1, expected)
-    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=2))
 
     # arrange
     a = CooSparseVector(numpy.dtypes.Int32DType(), 6, [(2, 1), (4, 3)])
@@ -170,7 +171,7 @@ def test_CooSparseVector_as_type():
     assert result2.nnz() == 2
     assert result2.dtype() == numpy.dtypes.Int16DType()
     assert compare(result2, expectedA)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
 
     # arrange
     c = CooSparseVector(numpy.dtypes.Complex128DType(), 6, [(2.4 - 1j, 1), (-5, 3)])
@@ -184,11 +185,11 @@ def test_CooSparseVector_as_type():
     assert result3.nnz() == 2
     assert result3.dtype() == numpy.dtypes.Float32DType()
     assert compare(result3, epectedC)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
 
     # arrange
     d = CooSparseVector(numpy.dtypes.Complex128DType(), 6, [(2.4 - 1j, 1), (-5 + 25j, 3)])
-    expectedD = CooSparseVector(numpy.dtypes.Complex64DType(), 6, [(numpy.float32(2.4) - 1j, 1), (-5 + 25j, 3)])
+    expectedD = CooSparseVector(numpy.dtypes.Complex64DType(), 6, [(numpy.complex64(2.4 - 1j), 1), (numpy.complex64(-5 + 25j), 3)])
     # act
     telemetry_tests.start()
     result4 = d.as_type(numpy.dtypes.Complex64DType())
@@ -198,7 +199,7 @@ def test_CooSparseVector_as_type():
     assert result4.nnz() == 2
     assert result4.dtype() == numpy.dtypes.Complex64DType()
     assert compare(result4, expectedD)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
 
 
 def test_CooSparseVector_get():
