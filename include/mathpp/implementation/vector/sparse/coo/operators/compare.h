@@ -76,8 +76,8 @@ template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ran
         }
     }
 
-    std::vector<std::pair<decltype(std::begin(args.values())), decltype(std::end(args.values()))>> valuesIts(args.size());
-    std::vector<std::pair<decltype(std::begin(args.indices())), decltype(std::end(args.indices()))>> indicesIts(args.size());
+    std::vector<std::pair<decltype(std::begin(args[0].values())), decltype(std::end(args[0].values()))>> valuesIts(args.size());
+    std::vector<std::pair<decltype(std::begin(args[0].indices())), decltype(std::end(args[0].indices()))>> indicesIts(args.size());
 
     for (std::size_t i = 0; i < args.size(); i++) {
         const auto values = args[i].values();
@@ -104,6 +104,10 @@ template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ran
             }
         }
 
+        if (aValuesEnd || aIndicesEnd) {
+            return true;
+        }
+
         auto valuesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> T::ValueType {
             return *valuesIts[ii].first;
         });
@@ -112,7 +116,7 @@ template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ran
             return false;
         }
 
-        auto indicesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> T::ValueType {
+        auto indicesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> std::size_t {
             return *indicesIts[ii].first;
         });
 

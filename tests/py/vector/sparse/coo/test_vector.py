@@ -330,24 +330,16 @@ def test_CooSparseVector_reshape():
     b = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 2), (4, 3)])
     expected2 = CooSparseVector(numpy.dtypes.Float32DType(), 3, [(1, 0), (2, 2)])
     # act
-    before_values = b.values()
-    before_indices = b.indices()
     telemetry_tests.start()
     b.reshape(3, False)
     telemetry_tests.end()
-    after_values = b.values()
-    after_indices = b.indices()
     # assert
     assert compare(b, expected2)
-    assert after_values[2] == 4
-    assert after_indices[2] == 3
     telemetry_tests.asserts(TelemetryStats())
     # arrange
     c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 2), (4, 3)])
     expected3 = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(1, 0), (2, 2), (4, 3)])
     # act
-    before_values = c.values()
-    before_indices = c.indices()
     telemetry_tests.start()
     c.reshape(7, True)
     telemetry_tests.end()

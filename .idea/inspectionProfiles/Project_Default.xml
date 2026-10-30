@@ -109,6 +109,22 @@
     <inspection_tool class="CppConstValueFunctionReturnType" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="CppConstexprIfDiscardedBranch" enabled="false" level="HINT" enabled_by_default="false" />
     <inspection_tool class="CppCoroutineCallResolveError" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="CppCudaConflictingMemorySpaceSpecifiers" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaForLoopCanBeReplacedWithIRange" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="CppCudaFunctionIsNotCallableFromExecutionSpace" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaGotoStatementIsNotAllowedInTileGlobalFunction" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaGridConstantIsOnlyAllowedOnKernelParameter" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaGridConstantParameterMustBeConstNonReference" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaIRangeStepMustBePositive" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaMemorySpaceLocalVariableMustBeExternOrStatic" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaMemorySpaceSpecifierIsNotAllowedOnDataMember" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaMemorySpaceSpecifierIsNotAllowedOnParameter" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaMemorySpaceSpecifierIsNotAllowedOnTypeAlias" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaMemorySpaceVariableIsNotAllowedInHostFunction" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaReturnStatementInsideLoopIsNotAllowedInTileGlobalFunction" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaSharedVariableCannotHaveInitializer" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaTileKernelLaunchMustHaveBlockSizeOne" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="CppCudaVariableIsNotAccessibleFromExecutionSpace" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="CppDFAArrayIndexOutOfBounds" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppDFAConstantConditions" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppDFAConstantFunctionResult" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -286,6 +302,7 @@
     <inspection_tool class="CppStaticDataMemberInUnnamedStruct" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppStaticSpecifierOnAnonymousNamespaceMember" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="CppStringLiteralToCharPointerConversion" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="CppSyntaxWarning" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppTabsAreDisallowed" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppTemplateArgumentsCanBeDeduced" enabled="true" level="HINT" enabled_by_default="true" />
     <inspection_tool class="CppTemplateParameterNeverUsed" enabled="true" level="HINT" enabled_by_default="true" />
@@ -966,6 +983,7 @@
     <inspection_tool class="RsInvalidMacroDefinition" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="RsInvalidMacroVariableType" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="RsInvalidReexport" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="RsItemCannotBeFinal" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="RsItemCannotBeUnsafe" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="RsItemStructure" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="RsLifetimeBoundsInParentheses" enabled="true" level="ERROR" enabled_by_default="true" />

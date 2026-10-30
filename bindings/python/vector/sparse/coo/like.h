@@ -25,11 +25,11 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
         CooSparseVectorLikeIndicesElementPyWrapper(py::handle object, std::size_t i) : object(object), i(i) {}
 
         operator std::size_t() const {
-            return py::cast<std::size_t>(object.attr("indices")[py::cast(i)]);
+            return py::cast<std::size_t>(object.attr("indices")()[py::cast(i)]);
         }
 
         void operator=(const std::size_t v) const {
-            object.attr("indices")[py::cast(i)] = v;
+            object.attr("indices")()[py::cast(i)] = v;
         }
     };
 
@@ -40,11 +40,11 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
         CooSparseVectorLikeValuesElementPyWrapper(py::handle object, std::size_t i) : object(object), i(i) {}
 
         operator T() const {
-            return py::cast<std::size_t>(object.attr("values")[py::cast(i)]);
+            return py::cast<T>(object.attr("values")()[py::cast(i)]);
         }
 
         void operator=(const T v) const {
-            object.attr("values")[py::cast(i)] = v;
+            object.attr("values")()[py::cast(i)] = v;
         }
     };
 
@@ -60,7 +60,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
 
     [[nodiscard]] auto indices() {
         return std::views::iota(0ul, nnz()) | std::views::transform([this](const std::size_t i) -> CooSparseVectorLikeIndicesElementPyWrapper {
-            return { this->object, i};
+            return CooSparseVectorLikeIndicesElementPyWrapper(this->object, i);
         });
     }
 
@@ -72,7 +72,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
 
     [[nodiscard]] auto values() {
         return std::views::iota(0ul, nnz()) | std::views::transform([this](const std::size_t i) -> CooSparseVectorLikeValuesElementPyWrapper {
-            return { this->object, i};
+            return CooSparseVectorLikeValuesElementPyWrapper(this->object, i);
         });
     }
 };
