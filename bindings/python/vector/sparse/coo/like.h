@@ -28,7 +28,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
             return py::cast<std::size_t>(object.attr("indices")()[py::cast(i)]);
         }
 
-        void operator=(const std::size_t v) const {
+        void operator=(const std::size_t v) {
             object.attr("indices")()[py::cast(i)] = v;
         }
     };
@@ -43,7 +43,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
             return py::cast<T>(object.attr("values")()[py::cast(i)]);
         }
 
-        void operator=(const T v) const {
+        void operator=(const T v) {
             object.attr("values")()[py::cast(i)] = v;
         }
     };

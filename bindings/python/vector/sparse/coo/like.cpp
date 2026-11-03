@@ -11,11 +11,11 @@ py::class_<CooSparseVectorLikeBase, SparseVectorLikeBase> vector_sparse_coo_coo_
 
     coo_sparse_vector_like_base_py
         .def(py::init<>())
-        .def("indices", [](VectorLikeBase&) -> py::sequence {
+        .def("indices", [](VectorLikeBase&) -> py::object {
             PyErr_SetString(PyExc_NotImplementedError, "indices function not implemented");
             throw py::error_already_set();
         }, "Returns sequence of indices of non-zero elements")
-        .def("values", [](VectorLikeBase&) -> py::sequence {
+        .def("values", [](VectorLikeBase&) -> py::object {
             PyErr_SetString(PyExc_NotImplementedError, "values function not implemented");
             throw py::error_already_set();
         }, "Returns sequence of values of non-zero elements");
