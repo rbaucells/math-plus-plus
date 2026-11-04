@@ -6,7 +6,9 @@
 #include <ranges>
 
 #include "../common/like.h"
+#include "mathpp/implementation/common/traits.h"
 #include "mathpp/implementation/vector/sparse/coo/traits.h"
+
 
 namespace py = pybind11;
 
@@ -19,32 +21,32 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
     using SparseVectorLikePyWrapper<T>::SparseVectorLikePyWrapper;
 
     struct CooSparseVectorLikeIndicesElementPyWrapper {
-        py::handle object;
+        py::handle handle;
         std::size_t i;
 
-        CooSparseVectorLikeIndicesElementPyWrapper(py::handle object, std::size_t i) : object(object), i(i) {}
+        CooSparseVectorLikeIndicesElementPyWrapper(py::handle object, std::size_t i) : handle(object), i(i) {}
 
         operator std::size_t() const {
-            return py::cast<std::size_t>(object.attr("indices")()[py::cast(i)]);
+            return py::cast<std::size_t>(handle.attr("indices")()[py::cast(i)]);
         }
 
         void operator=(const std::size_t v) {
-            object.attr("indices")()[py::cast(i)] = v;
+            handle.attr("indices")()[py::cast(i)] = v;
         }
     };
 
     struct CooSparseVectorLikeValuesElementPyWrapper {
-        py::handle object;
+        py::handle handle;
         std::size_t i;
 
-        CooSparseVectorLikeValuesElementPyWrapper(py::handle object, std::size_t i) : object(object), i(i) {}
+        CooSparseVectorLikeValuesElementPyWrapper(py::handle object, std::size_t i) : handle(object), i(i) {}
 
         operator T() const {
-            return py::cast<T>(object.attr("values")()[py::cast(i)]);
+            return py::cast<T>(handle.attr("values")()[py::cast(i)]);
         }
 
         void operator=(const T v) {
-            object.attr("values")()[py::cast(i)] = v;
+            handle.attr("values")()[py::cast(i)] = v;
         }
     };
 
@@ -76,5 +78,7 @@ struct CooSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
         });
     }
 };
+
+static_assert(coo_sparse_vector_like<CooSparseVectorLikePyWrapper<float>>);
 
 #endif // MATHPY_VECTOR_SPARSE_COO_LIKE_H

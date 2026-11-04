@@ -5,6 +5,8 @@
 #include <cstddef>
 
 #include "../../common/like.h"
+#include "mathpp/implementation/common/traits.h"
+#include "mathpp/implementation/vector/sparse/common/traits.h"
 
 namespace py = pybind11;
 
@@ -20,5 +22,7 @@ struct SparseVectorLikePyWrapper : VectorLikePyWrapper<T> {
         return py::cast<std::size_t>(this->object.attr("nnz")());
     }
 };
+
+static_assert(sparse_vector_like<SparseVectorLikePyWrapper<float>>);
 
 #endif // MATHPY_VECTOR_SPARSE_COMMON_LIKE_H
