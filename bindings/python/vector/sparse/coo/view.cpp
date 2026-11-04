@@ -15,6 +15,8 @@
 
 #include "../../../main.h"
 
+DEFINE_CLEAN_OBJECT_CASTER(PyCooSparseVector, "CooSparseVector")
+
 void coo_sparse_vector_view_bindings(py::module_& m) {
     using Py_CooSparseVectorViewIndicesVariant = std::variant<decltype(std::declval<const CooSparseVectorView<int8_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint8_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int16_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint16_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int32_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint32_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int64_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint64_t>>().indices()), decltype(std::declval<const CooSparseVectorView<float>>().indices()), decltype(std::declval<const CooSparseVectorView<double>>().indices()), decltype(std::declval<const CooSparseVectorView<std::complex<float>>>().indices()), decltype(std::declval<const CooSparseVectorView<std::complex<double>>>().indices())>;
 
@@ -69,10 +71,10 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
         }, py::arg("i"), py::arg("v"));
 
     py::class_<Py_CooSparseVectorView, CooSparseVectorLikeBase>(m, "CooSparseVectorView")
-        .def(py::init([](const Py_CooSparseVector& owner, const std::size_t n, const std::size_t offset) -> Py_CooSparseVectorView {
+        .def(py::init([](const PyCooSparseVector& owner, const std::size_t n, const std::size_t offset) -> Py_CooSparseVectorView {
             return std::visit([&]<typename T>(const CooSparseVector<T>& vec) -> Py_CooSparseVectorView {
-                return Py_CooSparseVectorView(std::in_place_type<std::shared_ptr<const CooSparseVectorView<T>>>, std::make_shared<CooSparseVectorView<T>>(vec, n, offset));
-            }, owner);
+                return Py_CooSparseVectorView(owner, std::in_place_type<std::shared_ptr<const CooSparseVectorView<T>>>, std::make_shared<CooSparseVectorView<T>>(vec, n, offset));
+            }, py::cast<const Py_CooSparseVector&>(owner));
         }), py::arg("owner"), py::arg("n"), py::arg("offset"), py::keep_alive<1, 2>(), "Constructs a CooSparseVectorView on another CooSparseVector with a specified 'n' size with an 'offset' relative to the CooSparseVector parent")
         .def("dtype", [](Py_CooSparseVectorView& self) -> py::dtype {
             return std::visit([]<typename T>(const std::shared_ptr<const CooSparseVectorView<T>>& v) -> py::dtype {
@@ -116,5 +118,8 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
             return std::visit([]<typename T>(const std::shared_ptr<const CooSparseVectorView<T>>& v) -> Py_CooSparseVectorViewValues {
                 return Py_CooSparseVectorViewValues(std::in_place_type<decltype(std::declval<const std::shared_ptr<const CooSparseVectorView<T>>&>()->values())>, v->values());
             }, self);
-        }, py::return_value_policy::move, py::keep_alive<0, 1>());
+        }, py::return_value_policy::move, py::keep_alive<0, 1>())
+        .def("owner", [](Py_CooSparseVectorView& self) {
+            return self.owner;
+        }, py::return_value_policy::reference);
 }
