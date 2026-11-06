@@ -64,7 +64,7 @@ TEST(coo_sparse_vector_initializer_list_constructor, given_n_and_initializer_lis
     expected.set(5, 6);
     // act
     TelemetryTests::start();
-    const CooSparseVector<float> a(7, {{2, 1}, {4, 3}, {6, 5}});
+    const CooSparseVector<float> a(7, {{1, 2}, {3, 4}, {5, 6}});
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), a, expected));
@@ -74,7 +74,7 @@ TEST(coo_sparse_vector_initializer_list_constructor, given_n_and_initializer_lis
 #pragma region range_constructor
 TEST(coo_sparse_vector_range_constructor, given_n_and_range_should_construct) {
     // arrange
-    const std::array<std::tuple<double, std::size_t>, 3> range = {{{1.5, 0}, {3.5, 2}, {5.5, 4}}};
+    const std::array<std::tuple<std::size_t, double>, 3> range = {{{0, 1.5}, {2, 3.5}, {4, 5.5}}};
     CooSparseVector<double> expected(6);
     expected.set(0, 1.5);
     expected.set(2, 3.5);
@@ -91,7 +91,7 @@ TEST(coo_sparse_vector_range_constructor, given_n_and_range_should_construct) {
 #pragma region copy_constructor_from_same_type
 TEST(coo_sparse_vector_copy_constructor_from_same_type, given_coo_sparse_vector_should_copy) {
     // arrange
-    const CooSparseVector<float> expected(6, {{2, 1}, {4, 3}});
+    const CooSparseVector<float> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const CooSparseVector<float> b = expected;
@@ -104,7 +104,7 @@ TEST(coo_sparse_vector_copy_constructor_from_same_type, given_coo_sparse_vector_
 #pragma region copy_constructor_from_diff_type
 TEST(coo_sparse_vector_copy_constructor_from_diff_type, given_coo_sparse_vector_should_copy) {
     // arrange
-    const CooSparseVector<int> expected(6, {{2, 1}, {4, 3}});
+    const CooSparseVector<int> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const CooSparseVector<std::complex<double>> b = expected;
@@ -117,7 +117,7 @@ TEST(coo_sparse_vector_copy_constructor_from_diff_type, given_coo_sparse_vector_
 #pragma region copy_constructor_from_like
 TEST(coo_sparse_vector_copy_constructor_from_like, given_coo_sparse_vector_like_should_copy) {
     // arrange
-    const SimpleCooSparseVectorLike<float> expected(6, {{2, 1}, {4, 3}});
+    const SimpleCooSparseVectorLike<float> expected(6, {{1, 2}, {3, 4}});
     CooSparseVector<float> expectedVector(6);
     expectedVector.set(1, 2);
     expectedVector.set(3, 4);
@@ -133,8 +133,8 @@ TEST(coo_sparse_vector_copy_constructor_from_like, given_coo_sparse_vector_like_
 #pragma region move_constructor
 TEST(coo_sparse_vector_move_constructor, given_coo_sparse_vector_should_move) {
     // arrange
-    CooSparseVector<long double> a(6, {{2, 1}, {4, 3}});
-    const CooSparseVector<long double> expected(6, {{2, 1}, {4, 3}});
+    CooSparseVector<long double> a(6, {{1, 2}, {3, 4}});
+    const CooSparseVector<long double> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const CooSparseVector<long double> b = std::move(a);
@@ -151,8 +151,8 @@ TEST(coo_sparse_vector_move_constructor, given_coo_sparse_vector_should_move) {
 #pragma region copy_assignment_operator_from_same_type
 TEST(coo_sparse_vector_copy_assignment_operator_from_same_type, given_coo_sparse_vector_of_same_nnz_should_copy_assign) {
     // arrange
-    const CooSparseVector<float> expected(6, {{2, 1}, {4, 3}});
-    CooSparseVector<float> b(4, {{8, 0}, {9, 2}});
+    const CooSparseVector<float> expected(6, {{1, 2}, {3, 4}});
+    CooSparseVector<float> b(4, {{0, 8}, {2, 9}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -164,8 +164,8 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_same_type, given_coo_sparse
 
 TEST(coo_sparse_vector_copy_assignment_operator_from_same_type, given_coo_sparse_vector_of_diff_nnz_should_copy_assign) {
     // arrange
-    const CooSparseVector<float> expected(6, {{2, 1}, {4, 3}, {6, 5}});
-    CooSparseVector<float> b(4, {{8, 0}});
+    const CooSparseVector<float> expected(6, {{1, 2}, {3, 4}, {5, 6}});
+    CooSparseVector<float> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -177,7 +177,7 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_same_type, given_coo_sparse
 
 TEST(coo_sparse_vector_copy_assignment_operator_from_same_type, given_self_should_do_nothing) {
     // arrange
-    CooSparseVector<float> b(6, {{2, 1}, {4, 3}});
+    CooSparseVector<float> b(6, {{1, 2}, {3, 4}});
     // act
     const float* valuesBefore = b.rawValues();
     const std::size_t* indicesBefore = b.rawIndices();
@@ -195,8 +195,8 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_same_type, given_self_shoul
 #pragma region copy_assignment_operator_from_diff_type
 TEST(coo_sparse_vector_copy_assignment_operator_from_diff_type, given_coo_sparse_vector_of_same_nnz_should_copy_assign) {
     // arrange
-    const CooSparseVector<int> expected(6, {{2, 1}, {4, 3}});
-    CooSparseVector<std::complex<float>> b(4, {{8, 0}, {9, 2}});
+    const CooSparseVector<int> expected(6, {{1, 2}, {3, 4}});
+    CooSparseVector<std::complex<float>> b(4, {{0, 8}, {2, 9}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -208,8 +208,8 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_diff_type, given_coo_sparse
 
 TEST(coo_sparse_vector_copy_assignment_operator_from_diff_type, given_coo_sparse_vector_of_diff_nnz_should_copy_assign) {
     // arrange
-    const CooSparseVector<int> expected(6, {{2, 1}, {4, 3}, {6, 5}});
-    CooSparseVector<std::complex<float>> b(4, {{8, 0}});
+    const CooSparseVector<int> expected(6, {{1, 2}, {3, 4}, {5, 6}});
+    CooSparseVector<std::complex<float>> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -222,9 +222,9 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_diff_type, given_coo_sparse
 #pragma region copy_assignment_operator_from_like
 TEST(coo_sparse_vector_copy_assignment_operator_from_like, given_coo_sparse_vector_like_of_same_nnz_should_copy_assign) {
     // arrange
-    const SimpleCooSparseVectorLike<float> expected(6, {{2, 1}, {4, 3}});
-    const CooSparseVector<float> expectedVector(6, {{2, 1}, {4, 3}});
-    CooSparseVector<float> b(4, {{8, 0}, {9, 2}});
+    const SimpleCooSparseVectorLike<float> expected(6, {{1, 2}, {3, 4}});
+    const CooSparseVector<float> expectedVector(6, {{1, 2}, {3, 4}});
+    CooSparseVector<float> b(4, {{0, 8}, {2, 9}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -236,8 +236,8 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_like, given_coo_sparse_vect
 
 TEST(coo_sparse_vector_copy_assignment_operator_from_like, given_coo_sparse_vector_like_of_diff_nnz_should_copy_assign) {
     // arrange
-    const SimpleCooSparseVectorLike<float> expected(6, {{2, 1}, {4, 3}, {6, 5}});
-    const CooSparseVector<float> expectedVector(6, {{2, 1}, {4, 3}, {6, 5}});
+    const SimpleCooSparseVectorLike<float> expected(6, {{1, 2}, {3, 4}, {5, 6}});
+    const CooSparseVector<float> expectedVector(6, {{1, 2}, {3, 4}, {5, 6}});
     CooSparseVector<float> b(4, {{8, 0}});
     // act
     TelemetryTests::start();
@@ -251,9 +251,9 @@ TEST(coo_sparse_vector_copy_assignment_operator_from_like, given_coo_sparse_vect
 #pragma region move_assignment_operator
 TEST(coo_sparse_vector_move_assignment_operator, given_coo_sparse_vector_should_move_assign) {
     // arrange
-    CooSparseVector<float> a(6, {{2, 1}, {4, 3}});
-    const CooSparseVector<float> expected(6, {{2, 1}, {4, 3}});
-    CooSparseVector<float> b(4, {{8, 0}});
+    CooSparseVector<float> a(6, {{1, 2}, {3, 4}});
+    const CooSparseVector<float> expected(6, {{1, 2}, {3, 4}});
+    CooSparseVector<float> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = std::move(a);
@@ -287,7 +287,7 @@ TEST(coo_sparse_vector_move_assignment_operator, given_self_should_do_nothing) {
 #pragma region as_type
 TEST(coo_sparse_vector_as_type, given_float_should_convert_to_double) {
     // arrange
-    const CooSparseVector<float> expected(6, {{2.5f, 1}, {4.21f, 3}});
+    const CooSparseVector<float> expected(6, {{1, 2.5f}, {3, 4.21f}});
     // act
     TelemetryTests::start();
     const CooSparseVector<double> result = expected.as_type<double>();
@@ -301,8 +301,8 @@ TEST(coo_sparse_vector_as_type, given_float_should_convert_to_double) {
 
 TEST(coo_sparse_vector_as_type, given_int_should_truncate_to_short) {
     // arrange
-    const CooSparseVector<int> a(6, {{2, 1}, {4, 3}});
-    const CooSparseVector<short> expected(6, {{2, 1}, {4, 3}});
+    const CooSparseVector<int> a(6, {{1, 2}, {3, 4}});
+    const CooSparseVector<short> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const CooSparseVector<short> result = a.as_type<short>();
@@ -316,8 +316,8 @@ TEST(coo_sparse_vector_as_type, given_int_should_truncate_to_short) {
 
 TEST(coo_sparse_vector_as_type, given_complex_double_should_truncate_to_float) {
     // arrange
-    const CooSparseVector<std::complex<double>> a(6, {{{2.4, -1}, 1}, {-5, 3}});
-    const CooSparseVector<float> expected(6, {{2.4, 1}, {-5, 3}});
+    const CooSparseVector<std::complex<double>> a(6, {{1, {2.4, -1}}, {3, -5}});
+    const CooSparseVector<float> expected(6, {{1, 2.4}, {3, -5}});
     // act
     TelemetryTests::start();
     const CooSparseVector<float> result = a.as_type<float>();
@@ -331,8 +331,8 @@ TEST(coo_sparse_vector_as_type, given_complex_double_should_truncate_to_float) {
 
 TEST(coo_sparse_vector_as_type, given_complex_double_should_truncate_to_complex_float) {
     // arrange
-    const CooSparseVector<std::complex<double>> a(6, {{{2.4, -1}, 1}, {{-5, 25}, 3}});
-    const CooSparseVector<std::complex<float>> expected(6, {{{2.4, -1}, 1}, {{-5, 25}, 3}});
+    const CooSparseVector<std::complex<double>> a(6, {{1, {2.4, -1}}, {3, {-5, 25}}});
+    const CooSparseVector<std::complex<float>> expected(6, {{1, {2.4, -1}}, {3, {-5, 25}}});
     // act
     TelemetryTests::start();
     const CooSparseVector<std::complex<float>> result = a.as_type<std::complex<float>>();
@@ -347,7 +347,7 @@ TEST(coo_sparse_vector_as_type, given_complex_double_should_truncate_to_complex_
 #pragma region get
 TEST(coo_sparse_vector_get, given_index_to_nonzero_should_return_value) {
     // arrange
-    CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const float val = a.get(3);
@@ -359,7 +359,7 @@ TEST(coo_sparse_vector_get, given_index_to_nonzero_should_return_value) {
 
 TEST(coo_sparse_vector_get, given_index_to_zero_should_return_zero) {
     // arrange
-    const CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const float val = a.get(2);
@@ -371,7 +371,7 @@ TEST(coo_sparse_vector_get, given_index_to_zero_should_return_zero) {
 
 TEST(coo_sparse_vector_get, given_invalid_index_should_throw) {
     // arrange
-    const CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act / assert
     TelemetryTests::start();
     ASSERT_THROW([[maybe_unused]] const float val = a.get(5), InvalidIndexException);
@@ -382,7 +382,7 @@ TEST(coo_sparse_vector_get, given_invalid_index_should_throw) {
 #pragma region set
 TEST(coo_sparse_vector_set, given_index_to_zero_should_set_value) {
     // arrange
-    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
+    CooSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(3, 67);
@@ -402,7 +402,7 @@ TEST(coo_sparse_vector_set, given_index_to_zero_should_set_value) {
 
 TEST(coo_sparse_vector_set, given_index_to_nonzero_should_insert_value) {
     // arrange
-    CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(2, 67);
@@ -423,7 +423,7 @@ TEST(coo_sparse_vector_set, given_index_to_nonzero_should_insert_value) {
 
 TEST(coo_sparse_vector_set, given_index_to_nonzero_and_zero_value_should_remove_value) {
     // arrange
-    CooSparseVector<float> a(5, {{1, 0}, {2, 1}, {4, 3}});
+    CooSparseVector<float> a(5, {{0, 1}, {1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(1, 0);
@@ -442,7 +442,7 @@ TEST(coo_sparse_vector_set, given_index_to_nonzero_and_zero_value_should_remove_
 
 TEST(coo_sparse_vector_set, given_index_to_zero_and_zero_value_should_do_nothing) {
     // arrange
-    CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(2, 0);
@@ -471,8 +471,8 @@ TEST(coo_sparse_vector_set, given_invalid_index_should_throw) {
 #pragma region reshape
 TEST(coo_sparse_vector_reshape, given_smaller_size_and_delete_should_shrink) {
     // arrange
-    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
-    const CooSparseVector<float> expected(3, {{1, 0}, {2, 2}});
+    CooSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
+    const CooSparseVector<float> expected(3, {{0, 1}, {2, 2}});
     // act
     const float* beforeValues = a.rawValues();
     const std::size_t* beforeIndices = a.rawIndices();
@@ -490,8 +490,8 @@ TEST(coo_sparse_vector_reshape, given_smaller_size_and_delete_should_shrink) {
 
 TEST(coo_sparse_vector_reshape, given_smaller_size_and_no_delete_should_shrink_but_data_stays_same) {
     // arrange
-    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
-    const CooSparseVector<float> expected(3, {{1, 0}, {2, 2}});
+    CooSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
+    const CooSparseVector<float> expected(3, {{0, 1}, {2, 2}});
     // act
     const float* beforeValues = a.rawValues();
     const std::size_t* beforeIndices = a.rawIndices();
@@ -511,8 +511,8 @@ TEST(coo_sparse_vector_reshape, given_smaller_size_and_no_delete_should_shrink_b
 
 TEST(coo_sparse_vector_reshape, given_bigger_size_and_delete_should_grow) {
     // arrange
-    CooSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
-    const CooSparseVector<float> expected(7, {{1, 0}, {2, 2}, {4, 3}});
+    CooSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
+    const CooSparseVector<float> expected(7, {{0, 1}, {2, 2}, {3, 4}});
     // act
     const float* beforeValues = a.rawValues();
     const std::size_t* beforeIndices = a.rawIndices();
@@ -531,7 +531,7 @@ TEST(coo_sparse_vector_reshape, given_bigger_size_and_delete_should_grow) {
 #pragma region nnz
 TEST(coo_sparse_vector_nnz, given_coo_sparse_vector_should_return_nnz) {
     // arrange
-    const CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::size_t nnz = a.nnz();
@@ -544,7 +544,7 @@ TEST(coo_sparse_vector_nnz, given_coo_sparse_vector_should_return_nnz) {
 #pragma region n
 TEST(coo_sparse_vector_n, given_coo_sparse_vector_should_return_n) {
     // arrange
-    const CooSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::size_t n = a.n();
@@ -557,7 +557,7 @@ TEST(coo_sparse_vector_n, given_coo_sparse_vector_should_return_n) {
 #pragma region raw_values
 TEST(coo_sparse_vector_raw_values, given_coo_sparse_vector_should_return_raw_values) {
     // arrange
-    CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     int* values = a.rawValues();
@@ -572,7 +572,7 @@ TEST(coo_sparse_vector_raw_values, given_coo_sparse_vector_should_return_raw_val
 
 TEST(coo_sparse_vector_raw_values, given_const_coo_sparse_vector_should_return_const_raw_values) {
     // arrange
-    const CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const int* values = a.rawValues();
@@ -586,7 +586,7 @@ TEST(coo_sparse_vector_raw_values, given_const_coo_sparse_vector_should_return_c
 #pragma region raw_indices
 TEST(coo_sparse_vector_raw_indices, given_coo_sparse_vector_should_return_raw_indices) {
     // arrange
-    CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     std::size_t* indices = a.rawIndices();
@@ -601,7 +601,7 @@ TEST(coo_sparse_vector_raw_indices, given_coo_sparse_vector_should_return_raw_in
 
 TEST(coo_sparse_vector_raw_indices, given_const_coo_sparse_vector_should_return_const_raw_indices) {
     // arrange
-    const CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::size_t* indices = a.rawIndices();
@@ -615,7 +615,7 @@ TEST(coo_sparse_vector_raw_indices, given_const_coo_sparse_vector_should_return_
 #pragma region values
 TEST(coo_sparse_vector_values, given_coo_sparse_vector_should_return_values) {
     // arrange
-    CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::span<int> values = a.values();
@@ -630,7 +630,7 @@ TEST(coo_sparse_vector_values, given_coo_sparse_vector_should_return_values) {
 
 TEST(coo_sparse_vector_values, given_const_coo_sparse_vector_should_return_const_values) {
     // arrange
-    const CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::span<const int> values = a.values();
@@ -644,7 +644,7 @@ TEST(coo_sparse_vector_values, given_const_coo_sparse_vector_should_return_const
 #pragma region indices
 TEST(coo_sparse_vector_indices, given_coo_sparse_vector_should_return_indices) {
     // arrange
-    CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::span<std::size_t> indices = a.indices();
@@ -659,7 +659,7 @@ TEST(coo_sparse_vector_indices, given_coo_sparse_vector_should_return_indices) {
 
 TEST(coo_sparse_vector_indices, given_const_coo_sparse_vector_should_return_const_indices) {
     // arrange
-    const CooSparseVector<int> a(5, {{2, 1}, {4, 3}});
+    const CooSparseVector<int> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::span<const std::size_t> indices = a.indices();

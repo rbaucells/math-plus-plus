@@ -13,8 +13,8 @@
 #pragma region owner_constructor
 TEST(dok_sparse_vector_view_owner_constructor, given_dok_sparse_vector_and_n_and_offset_should_construct) {
     // arrange
-    const DokSparseVector<double> a(7, {{1, 0}, {2, 2}, {3, 5}});
-    const DokSparseVector<double> expected(3, {{2, 1}});
+    const DokSparseVector<double> a(7, {{0, 1}, {2, 2}, {5, 3}});
+    const DokSparseVector<double> expected(3, {{1, 2}});
     // act
     TelemetryTests::start();
     const DokSparseVectorView<double> view(a, 3, 1);
@@ -30,7 +30,7 @@ TEST(dok_sparse_vector_view_owner_constructor, given_dok_sparse_vector_and_n_and
 #pragma region get
 TEST(dok_sparse_vector_view_get, given_index_to_nonzero_should_return_value) {
     // arrange
-    DokSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    DokSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const DokSparseVectorView<long> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -45,7 +45,7 @@ TEST(dok_sparse_vector_view_get, given_index_to_nonzero_should_return_value) {
 
 TEST(dok_sparse_vector_view_get, given_index_to_zero_should_return_zero) {
     // arrange
-    const DokSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const DokSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const DokSparseVectorView<long> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -58,7 +58,7 @@ TEST(dok_sparse_vector_view_get, given_index_to_zero_should_return_zero) {
 
 TEST(dok_sparse_vector_view_get, given_invalid_index_should_throw_1) {
     // arrange
-    const DokSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const DokSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const DokSparseVectorView<long> view(a, 3, 1);
     // act / assert
     TelemetryTests::start();
@@ -69,7 +69,7 @@ TEST(dok_sparse_vector_view_get, given_invalid_index_should_throw_1) {
 
 TEST(dok_sparse_vector_view_get, given_invalid_owner_index_should_throw_2) {
     // arrange
-    const DokSparseVector<long> a(4, {{1, 0}, {2, 2}});
+    const DokSparseVector<long> a(4, {{0, 1}, {2, 2}});
     const DokSparseVectorView<long> view(a, 3, 2);
     // act / assert
     TelemetryTests::start();
@@ -81,7 +81,7 @@ TEST(dok_sparse_vector_view_get, given_invalid_owner_index_should_throw_2) {
 #pragma region nnz
 TEST(dok_sparse_vector_view_nnz, given_dok_sparse_vector_view_should_return_nnz_view) {
     // arrange
-    const DokSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const DokSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const DokSparseVectorView<long> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -95,7 +95,7 @@ TEST(dok_sparse_vector_view_nnz, given_dok_sparse_vector_view_should_return_nnz_
 #pragma region n
 TEST(dok_sparse_vector_view_n, given_dok_sparse_vector_view_should_return_n) {
     // arrange
-    const DokSparseVector<float> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const DokSparseVector<float> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const DokSparseVectorView<float> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -109,7 +109,7 @@ TEST(dok_sparse_vector_view_n, given_dok_sparse_vector_view_should_return_n) {
 #pragma region offset
 TEST(dok_sparse_vector_view_offset, given_dok_sparse_vector_view_should_return_offset) {
     // arrange
-    const DokSparseVector<float> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const DokSparseVector<float> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const DokSparseVectorView<float> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -123,7 +123,7 @@ TEST(dok_sparse_vector_view_offset, given_dok_sparse_vector_view_should_return_o
 #pragma region map
 TEST(dok_sparse_vector_view_map, given_dok_sparse_vector_view_with_nonzero_offset_should_return_map_object) {
     // arrange
-    const DokSparseVector<float> a(7, {{9, 1}, {7, 2}, {8, 3}, {12, 6}});
+    const DokSparseVector<float> a(7, {{1, 9}, {2, 7}, {3, 8}, {6, 12}});
     const DokSparseVectorView<float> view(a, 4, 2);
     // act
     const auto map = view.map();
@@ -145,7 +145,7 @@ TEST(dok_sparse_vector_view_map, given_dok_sparse_vector_view_with_nonzero_offse
 
 TEST(dok_sparse_vector_view_map, given_dok_sparse_vector_view_with_zero_offset_should_return_map_object) {
     // arrange
-    const DokSparseVector<float> a(7, {{9, 1}, {7, 2}, {8, 3}, {12, 6}});
+    const DokSparseVector<float> a(7, {{1, 9}, {2, 7}, {3, 8}, {6, 12}});
     const DokSparseVectorView<float> view(a, 3, 0);
     // act
     const auto map = view.map();
@@ -168,7 +168,7 @@ TEST(dok_sparse_vector_view_map, given_dok_sparse_vector_view_with_zero_offset_s
 
 TEST(dok_sparse_vector_view_map, given_dok_sparse_vector_view_with_full_size_and_zero_offset_should_return_map_object) {
     // arrange
-    const DokSparseVector<float> a(7, {{9, 1}, {7, 2}, {8, 3}, {12, 6}});
+    const DokSparseVector<float> a(7, {{1, 9}, {2, 7}, {3, 8}, {6, 12}});
     const DokSparseVectorView<float> view(a, 7, 0);
     // act
     const auto map = view.map();
@@ -195,7 +195,7 @@ TEST(dok_sparse_vector_view_map, given_dok_sparse_vector_view_with_full_size_and
 #pragma region owner
 TEST(dok_sparse_vector_view_owner, given_dok_sparse_vector_should_return_owner) {
     // arrange
-    const DokSparseVector<std::complex<int>> a(7, {{{1, 0}, 0}, {{2, 3}, 2}});
+    const DokSparseVector<std::complex<int>> a(7, {{0, {1, 0}}, {2, {2, 3}}});
     const DokSparseVectorView<std::complex<int>> view(a, 3, 1);
     // act
     TelemetryTests::start();

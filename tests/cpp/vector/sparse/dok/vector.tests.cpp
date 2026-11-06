@@ -47,7 +47,7 @@ TEST(dok_sparse_vector_initializer_list_constructor, given_n_and_initializer_lis
     expected.set(5, 6);
     // act
     TelemetryTests::start();
-    const DokSparseVector<float> a(7, {{2, 1}, {4, 3}, {6, 5}});
+    const DokSparseVector<float> a(7, {{1, 2}, {3, 4}, {5, 6}});
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), a, expected));
@@ -57,7 +57,7 @@ TEST(dok_sparse_vector_initializer_list_constructor, given_n_and_initializer_lis
 #pragma region range_constructor
 TEST(dok_sparse_vector_range_constructor, given_n_and_range_should_construct) {
     // arrange
-    const std::array<std::tuple<double, std::size_t>, 3> range = {{{1.5, 0}, {3.5, 2}, {5.5, 4}}};
+    const std::array<std::tuple<std::size_t, double>, 3> range = {{{0, 1.5}, {2, 3.5}, {4, 5.5}}};
     DokSparseVector<double> expected(6);
     expected.set(0, 1.5);
     expected.set(2, 3.5);
@@ -74,7 +74,7 @@ TEST(dok_sparse_vector_range_constructor, given_n_and_range_should_construct) {
 #pragma region copy_constructor_from_same_type
 TEST(dok_sparse_vector_copy_constructor_from_same_type, given_dok_sparse_vector_should_copy) {
     // arrange
-    const DokSparseVector<float> expected(6, {{2, 1}, {4, 3}});
+    const DokSparseVector<float> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const DokSparseVector<float> b = expected;
@@ -87,7 +87,7 @@ TEST(dok_sparse_vector_copy_constructor_from_same_type, given_dok_sparse_vector_
 #pragma region copy_constructor_from_diff_type
 TEST(dok_sparse_vector_copy_constructor_from_diff_type, given_dok_sparse_vector_should_copy) {
     // arrange
-    const DokSparseVector<int> expected(6, {{2, 1}, {4, 3}});
+    const DokSparseVector<int> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const DokSparseVector<std::complex<double>> b = expected;
@@ -100,7 +100,7 @@ TEST(dok_sparse_vector_copy_constructor_from_diff_type, given_dok_sparse_vector_
 #pragma region copy_constructor_from_like
 TEST(dok_sparse_vector_copy_constructor_from_like, given_dok_sparse_vector_like_should_copy) {
     // arrange
-    const SimpleDokSparseVectorLike<float> expected(6, {{2, 1}, {4, 3}});
+    const SimpleDokSparseVectorLike<float> expected(6, {{1, 2}, {3, 4}});
     DokSparseVector<float> expectedVector(6);
     expectedVector.set(1, 2);
     expectedVector.set(3, 4);
@@ -116,8 +116,8 @@ TEST(dok_sparse_vector_copy_constructor_from_like, given_dok_sparse_vector_like_
 #pragma region move_constructor
 TEST(dok_sparse_vector_move_constructor, given_dok_sparse_vector_should_move) {
     // arrange
-    DokSparseVector<long double> a(6, {{2, 1}, {4, 3}});
-    const DokSparseVector<long double> expected(6, {{2, 1}, {4, 3}});
+    DokSparseVector<long double> a(6, {{1, 2}, {3, 4}});
+    const DokSparseVector<long double> expected(6, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const DokSparseVector<long double> b = std::move(a);
@@ -132,8 +132,8 @@ TEST(dok_sparse_vector_move_constructor, given_dok_sparse_vector_should_move) {
 #pragma region copy_assignment_operator_from_same_type
 TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse_vector_of_same_nnz_should_copy_assign) {
     // arrange
-    const DokSparseVector<float> expected(6, {{2, 1}, {4, 3}});
-    DokSparseVector<float> b(4, {{8, 0}, {9, 2}});
+    const DokSparseVector<float> expected(6, {{1, 2}, {3, 4}});
+    DokSparseVector<float> b(4, {{0, 8}, {2, 9}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -145,8 +145,8 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse_vector_of_diff_nnz_should_copy_assign) {
     // arrange
-    const DokSparseVector<float> expected(6, {{2, 1}, {4, 3}, {6, 5}});
-    DokSparseVector<float> b(4, {{8, 0}});
+    const DokSparseVector<float> expected(6, {{1, 2}, {3, 4}, {5, 6}});
+    DokSparseVector<float> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -158,7 +158,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_self_should_do_nothing) {
     // arrange
-    DokSparseVector<float> b(6, {{2, 1}, {4, 3}});
+    DokSparseVector<float> b(6, {{1, 2}, {3, 4}});
     // act
     const auto beforeBegin = b.map().begin();
     const auto beforeEnd = b.map().end();
@@ -176,8 +176,8 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_self_shoul
 #pragma region copy_assignment_operator_from_diff_type
 TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse_vector_of_same_nnz_should_copy_assign) {
     // arrange
-    const DokSparseVector<short> expected(6, {{2, 1}, {4, 3}});
-    DokSparseVector<std::complex<float>> b(4, {{8, 0}, {9, 2}});
+    const DokSparseVector<short> expected(6, {{1, 2}, {3, 4}});
+    DokSparseVector<std::complex<float>> b(4, {{0, 8}, {2, 9}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -189,8 +189,8 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse_vector_of_diff_nnz_should_copy_assign) {
     // arrange
-    const DokSparseVector<int> expected(6, {{2, 1}, {4, 3}, {6, 5}});
-    DokSparseVector<std::complex<double>> b(4, {{8, 0}});
+    const DokSparseVector<int> expected(6, {{1, 2}, {3, 4}, {5, 6}});
+    DokSparseVector<std::complex<double>> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -203,9 +203,9 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse
 #pragma region copy_assignment_operator_from_like
 TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vector_like_of_same_nnz_should_copy_assign) {
     // arrange
-    const SimpleDokSparseVectorLike<float> expected(6, {{2, 1}, {4, 3}});
-    const DokSparseVector<float> expectedVector(6, {{2, 1}, {4, 3}});
-    DokSparseVector<float> b(4, {{8, 0}, {9, 2}});
+    const SimpleDokSparseVectorLike<float> expected(6, {{1, 2}, {3, 4}});
+    const DokSparseVector<float> expectedVector(6, {{1, 2}, {3, 4}});
+    DokSparseVector<float> b(4, {{0, 8}, {2, 9}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -217,9 +217,9 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vect
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vector_like_of_diff_nnz_should_copy_assign) {
     // arrange
-    const SimpleDokSparseVectorLike<float> expected(6, {{2, 1}, {4, 3}, {6, 5}});
-    const DokSparseVector<float> expectedVector(6, {{2, 1}, {4, 3}, {6, 5}});
-    DokSparseVector<float> b(4, {{8, 0}});
+    const SimpleDokSparseVectorLike<float> expected(6, {{1, 2}, {3, 4}, {5, 6}});
+    const DokSparseVector<float> expectedVector(6, {{1, 2}, {3, 4}, {5, 6}});
+    DokSparseVector<float> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = expected;
@@ -232,9 +232,9 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vect
 #pragma region move_assignment_operator
 TEST(dok_sparse_vector_move_assignment_operator, given_dok_sparse_vector_should_move_assign) {
     // arrange
-    DokSparseVector<float> a(6, {{2, 1}, {4, 3}});
-    const DokSparseVector<float> expected(6, {{2, 1}, {4, 3}});
-    DokSparseVector<float> b(4, {{8, 0}});
+    DokSparseVector<float> a(6, {{1, 2}, {3, 4}});
+    const DokSparseVector<float> expected(6, {{1, 2}, {3, 4}});
+    DokSparseVector<float> b(4, {{0, 8}});
     // act
     TelemetryTests::start();
     b = std::move(a);
@@ -248,7 +248,7 @@ TEST(dok_sparse_vector_move_assignment_operator, given_dok_sparse_vector_should_
 
 TEST(dok_sparse_vector_move_assignment_operator, given_self_should_do_nothing) {
     // arrange
-    DokSparseVector<float> b(6, {{2, 1}, {4, 3}});
+    DokSparseVector<float> b(6, {{1, 2}, {3, 4}});
     // act
     const auto beforeBegin = b.map().begin();
     const auto beforeEnd = b.map().end();
@@ -266,7 +266,7 @@ TEST(dok_sparse_vector_move_assignment_operator, given_self_should_do_nothing) {
 #pragma region get
 TEST(dok_sparse_vector_get, given_index_to_nonzero_should_return_value) {
     // arrange
-    DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const float val = a.get(3);
@@ -278,7 +278,7 @@ TEST(dok_sparse_vector_get, given_index_to_nonzero_should_return_value) {
 
 TEST(dok_sparse_vector_get, given_index_to_zero_should_return_zero) {
     // arrange
-    const DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const float val = a.get(2);
@@ -290,7 +290,7 @@ TEST(dok_sparse_vector_get, given_index_to_zero_should_return_zero) {
 
 TEST(dok_sparse_vector_get, given_invalid_index_should_throw) {
     // arrange
-    const DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act / assert
     TelemetryTests::start();
     ASSERT_THROW([[maybe_unused]] const float val = a.get(5), InvalidIndexException);
@@ -301,7 +301,7 @@ TEST(dok_sparse_vector_get, given_invalid_index_should_throw) {
 #pragma region set
 TEST(dok_sparse_vector_set, given_index_to_zero_should_set_value) {
     // arrange
-    DokSparseVector<float> a(5, {{1, 0}, {2, 2}, {4, 3}});
+    DokSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(3, 67);
@@ -317,7 +317,7 @@ TEST(dok_sparse_vector_set, given_index_to_zero_should_set_value) {
 
 TEST(dok_sparse_vector_set, given_index_to_nonzero_should_insert_value) {
     // arrange
-    DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(2, 67);
@@ -334,7 +334,7 @@ TEST(dok_sparse_vector_set, given_index_to_nonzero_should_insert_value) {
 
 TEST(dok_sparse_vector_set, given_index_to_nonzero_and_zero_value_should_remove_value) {
     // arrange
-    DokSparseVector<float> a(5, {{1, 0}, {2, 1}, {4, 3}});
+    DokSparseVector<float> a(5, {{0, 1}, {1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(1, 0);
@@ -350,7 +350,7 @@ TEST(dok_sparse_vector_set, given_index_to_nonzero_and_zero_value_should_remove_
 
 TEST(dok_sparse_vector_set, given_index_to_zero_and_zero_value_should_do_nothing) {
     // arrange
-    DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     a.set(2, 0);
@@ -376,7 +376,7 @@ TEST(dok_sparse_vector_set, given_invalid_index_should_throw) {
 #pragma region nnz
 TEST(dok_sparse_vector_nnz, given_dok_sparse_vector_should_return_nnz) {
     // arrange
-    const DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::size_t nnz = a.nnz();
@@ -389,7 +389,7 @@ TEST(dok_sparse_vector_nnz, given_dok_sparse_vector_should_return_nnz) {
 #pragma region n
 TEST(dok_sparse_vector_n, given_dok_sparse_vector_should_return_n) {
     // arrange
-    const DokSparseVector<float> a(5, {{2, 1}, {4, 3}});
+    const DokSparseVector<float> a(5, {{1, 2}, {3, 4}});
     // act
     TelemetryTests::start();
     const std::size_t n = a.n();

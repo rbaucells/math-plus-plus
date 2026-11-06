@@ -13,8 +13,8 @@
 #pragma region owner_constructor
 TEST(coo_sparse_vector_view_owner_constructor, given_coo_sparse_vector_and_n_and_offset_should_construct) {
     // arrange
-    const CooSparseVector<double> a(7, {{1, 0}, {2, 2}, {3, 5}});
-    const CooSparseVector<double> expected(3, {{2, 1}});
+    const CooSparseVector<double> a(7, {{0, 1}, {2, 2}, {5, 3}});
+    const CooSparseVector<double> expected(3, {{1, 2}});
     // act
     TelemetryTests::start();
     const CooSparseVectorView<double> view(a, 3, 1);
@@ -30,7 +30,7 @@ TEST(coo_sparse_vector_view_owner_constructor, given_coo_sparse_vector_and_n_and
 #pragma region get
 TEST(coo_sparse_vector_view_get, given_index_to_nonzero_should_return_value) {
     // arrange
-    CooSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    CooSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const CooSparseVectorView<long> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -45,7 +45,7 @@ TEST(coo_sparse_vector_view_get, given_index_to_nonzero_should_return_value) {
 
 TEST(coo_sparse_vector_view_get, given_index_to_zero_should_return_zero) {
     // arrange
-    const CooSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const CooSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const CooSparseVectorView<long> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -58,7 +58,7 @@ TEST(coo_sparse_vector_view_get, given_index_to_zero_should_return_zero) {
 
 TEST(coo_sparse_vector_view_get, given_invalid_index_should_throw_1) {
     // arrange
-    const CooSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const CooSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const CooSparseVectorView<long> view(a, 3, 1);
     // act / assert
     TelemetryTests::start();
@@ -69,7 +69,7 @@ TEST(coo_sparse_vector_view_get, given_invalid_index_should_throw_1) {
 
 TEST(coo_sparse_vector_view_get, given_invalid_owner_index_should_throw_2) {
     // arrange
-    const CooSparseVector<long> a(4, {{1, 0}, {2, 2}});
+    const CooSparseVector<long> a(4, {{0, 1}, {2, 2}});
     const CooSparseVectorView<long> view(a, 3, 2);
     // act / assert
     TelemetryTests::start();
@@ -81,7 +81,7 @@ TEST(coo_sparse_vector_view_get, given_invalid_owner_index_should_throw_2) {
 #pragma region nnz
 TEST(coo_sparse_vector_view_nnz, given_coo_sparse_vector_view_should_return_nnz_view) {
     // arrange
-    const CooSparseVector<long> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const CooSparseVector<long> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const CooSparseVectorView<long> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -95,7 +95,7 @@ TEST(coo_sparse_vector_view_nnz, given_coo_sparse_vector_view_should_return_nnz_
 #pragma region indices
 TEST(coo_sparse_vector_view_indices, given_coo_sparse_vector_view_should_return_indices_view) {
     // arrange
-    const CooSparseVector<long> a(8, {{1, 0}, {2, 2}, {3, 4}, {4, 7}});
+    const CooSparseVector<long> a(8, {{0, 1}, {2, 2}, {4, 3}, {7, 4}});
     const CooSparseVectorView<long> view(a, 4, 1);
     // act
     TelemetryTests::start();
@@ -110,7 +110,7 @@ TEST(coo_sparse_vector_view_indices, given_coo_sparse_vector_view_should_return_
 #pragma region values
 TEST(coo_sparse_vector_view_values, given_coo_sparse_vector_view_should_return_values_view) {
     // arrange
-    const CooSparseVector<long> a(8, {{1, 0}, {2, 2}, {3, 4}, {4, 7}});
+    const CooSparseVector<long> a(8, {{0, 1}, {2, 2}, {4, 3}, {7, 4}});
     const CooSparseVectorView<long> view(a, 4, 1);
     // act
     TelemetryTests::start();
@@ -125,7 +125,7 @@ TEST(coo_sparse_vector_view_values, given_coo_sparse_vector_view_should_return_v
 #pragma region n
 TEST(coo_sparse_vector_view_n, given_coo_sparse_vector_view_should_return_n) {
     // arrange
-    const CooSparseVector<float> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const CooSparseVector<float> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const CooSparseVectorView<float> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -139,7 +139,7 @@ TEST(coo_sparse_vector_view_n, given_coo_sparse_vector_view_should_return_n) {
 #pragma region offset
 TEST(coo_sparse_vector_view_offset, given_coo_sparse_vector_view_should_return_offset) {
     // arrange
-    const CooSparseVector<float> a(7, {{1, 0}, {2, 2}, {3, 5}});
+    const CooSparseVector<float> a(7, {{0, 1}, {2, 2}, {5, 3}});
     const CooSparseVectorView<float> view(a, 3, 1);
     // act
     TelemetryTests::start();
@@ -153,7 +153,7 @@ TEST(coo_sparse_vector_view_offset, given_coo_sparse_vector_view_should_return_o
 #pragma region owner
 TEST(coo_sparse_vector_view_owner, given_coo_sparse_vector_should_return_owner) {
     // arrange
-    const CooSparseVector<std::complex<int>> a(7, {{{1, 0}, 0}, {{2, 3}, 2}});
+    const CooSparseVector<std::complex<int>> a(7, {{0, {1, 0}}, {2, {2, 3}}});
     const CooSparseVectorView<std::complex<int>> view(a, 3, 1);
     // act
     TelemetryTests::start();

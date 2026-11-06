@@ -14,6 +14,7 @@
 #include <tuple>
 #include <cstring>
 #include <algorithm>
+#include <flat_map>
 #include <span>
 #include <map>
 
@@ -55,10 +56,10 @@ struct DokSparseVector {
      * @param n Size of vector.
      * @param initializerList Initializer list of T, std::size_t tuples. Representing value and index.
      */
-    DokSparseVector(const std::size_t n, std::initializer_list<std::tuple<T, std::size_t>> initializerList) : n_(n), map_() {
+    DokSparseVector(const std::size_t n, std::initializer_list<std::tuple<std::size_t, T>> initializerList) : n_(n), map_() {
         for (const auto& nonZeroElement: initializerList) {
-            const auto index = std::get<1>(nonZeroElement);
-            map_[index] = std::get<0>(nonZeroElement);
+            const auto index = std::get<0>(nonZeroElement);
+            map_[index] = std::get<1>(nonZeroElement);
         }
 
         Telemetry::emit_allocation();
@@ -73,11 +74,11 @@ struct DokSparseVector {
      * @param n Size of vector.
      * @param range Any sized range type of T, std::size_t tuples. Representing value and index.
      */
-    template<std::ranges::sized_range R> requires (is_tuple_v<std::ranges::range_value_t<R>> && lossless_convertible<std::tuple_element_t<0, std::ranges::range_value_t<R>>, T> && std::is_same_v<std::tuple_element_t<1, std::ranges::range_value_t<R>>, std::size_t>)
+    template<std::ranges::sized_range R> requires (is_tuple_v<std::ranges::range_value_t<R>> && lossless_convertible<std::tuple_element_t<0, std::ranges::range_value_t<R>>, std::size_t> && std::is_same_v<std::tuple_element_t<1, std::ranges::range_value_t<R>>, T>)
     DokSparseVector(const std::size_t n, R range) : n_(n), map_() {
         for (const auto& nonZeroElement: range) {
-            const auto index = std::get<1>(nonZeroElement);
-            map_[index] = std::get<0>(nonZeroElement);
+            const auto index = std::get<0>(nonZeroElement);
+            map_[index] = std::get<1>(nonZeroElement);
         }
 
         Telemetry::emit_allocation();
@@ -328,14 +329,14 @@ struct DokSparseVector {
     /**
      * @return Const-reference to map of index, value pairs of non zero elements.
      */
-    [[nodiscard]] const std::map<std::size_t, T>& map() const {
+    [[nodiscard]] const std::flat_map<std::size_t, T>& map() const {
         return map_;
     }
 
     /**
      * @return Reference to map of index, value pairs of non zero elements.
      */
-    [[nodiscard]] std::map<std::size_t, T>& map() {
+    [[nodiscard]] std::flat_map<std::size_t, T>& map() {
         return map_;
     }
 
@@ -345,7 +346,7 @@ private:
     // size of vector
     std::size_t n_;
     // key-value pair of index-element
-    std::map<std::size_t, T> map_;
+    std::flat_map<std::size_t, T> map_;
 };
 
 #endif // MATHPP_IMPLEMENTATION_VECTOR_SPARSE_DOK_VECTOR_H

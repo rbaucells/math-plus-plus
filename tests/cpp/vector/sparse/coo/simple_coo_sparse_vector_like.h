@@ -19,12 +19,12 @@ struct SimpleCooSparseVectorLike {
     std::vector<std::size_t> indices_;
     std::vector<T> values_;
 
-    SimpleCooSparseVectorLike(std::size_t n, std::initializer_list<std::tuple<T, std::size_t>> data) : n_(n), nnz_(data.size()), indices_(nnz_), values_(nnz_) {
+    SimpleCooSparseVectorLike(std::size_t n, std::initializer_list<std::tuple<std::size_t, T>> data) : n_(n), nnz_(data.size()), indices_(nnz_), values_(nnz_) {
         std::size_t i = 0;
 
-        for (const auto& [value, index] : data) {
-            values_[i] = value;
+        for (const auto& [index, value] : data) {
             indices_[i] = index;
+            values_[i] = value;
             ++i;
         }
     }

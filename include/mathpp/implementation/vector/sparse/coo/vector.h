@@ -71,11 +71,11 @@ struct CooSparseVector {
      *
      * @note 'initializerList' must be sorted in increasing indices.
      */
-    CooSparseVector(const std::size_t n, std::initializer_list<std::tuple<T, std::size_t>> initializerList) : n_(n), nnz_(initializerList.size()), values_(new T[nnz_]), indices_(new std::size_t[nnz_]) {
+    CooSparseVector(const std::size_t n, std::initializer_list<std::tuple<std::size_t, T>> initializerList) : n_(n), nnz_(initializerList.size()), values_(new T[nnz_]), indices_(new std::size_t[nnz_]) {
         std::size_t i = 0;
         for (const auto& nonZeroElement: initializerList) {
-            values_[i] = std::get<0>(nonZeroElement);
-            indices_[i] = std::get<1>(nonZeroElement);
+            indices_[i] = std::get<0>(nonZeroElement);
+            values_[i] = std::get<1>(nonZeroElement);
             ++i;
         }
 
@@ -93,12 +93,12 @@ struct CooSparseVector {
      *
      * @note 'range' must be sorted in increasing indices.
      */
-    template<std::ranges::sized_range R> requires (is_tuple_v<std::ranges::range_value_t<R>> && lossless_convertible<std::tuple_element_t<0, std::ranges::range_value_t<R>>, T> && std::is_same_v<std::tuple_element_t<1, std::ranges::range_value_t<R>>, std::size_t>)
+    template<std::ranges::sized_range R> requires (is_tuple_v<std::ranges::range_value_t<R>> && lossless_convertible<std::tuple_element_t<0, std::ranges::range_value_t<R>>, std::size_t> && std::is_same_v<std::tuple_element_t<1, std::ranges::range_value_t<R>>, T>)
     CooSparseVector(const std::size_t n, R range) : n_(n), nnz_(range.size()), values_(new T[nnz_]), indices_(new std::size_t[nnz_]) {
         std::size_t i = 0;
         for (const auto& nonZeroElement: range) {
-            values_[i] = std::get<0>(nonZeroElement);
-            indices_[i] = std::get<1>(nonZeroElement);
+            indices_[i] = std::get<0>(nonZeroElement);
+            values_[i] = std::get<1>(nonZeroElement);
             ++i;
         }
 

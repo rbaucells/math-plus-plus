@@ -16,8 +16,8 @@ struct SimpleDokSparseVectorLike {
     std::size_t n_;
     std::flat_map<std::size_t, T> map_;
 
-    SimpleDokSparseVectorLike(std::size_t n, std::initializer_list<std::tuple<T, std::size_t>> data) : n_(n) {
-        for (const auto& [value, index] : data) {
+    SimpleDokSparseVectorLike(std::size_t n, std::initializer_list<std::tuple<std::size_t, T>> data) : n_(n) {
+        for (const auto& [index, value] : data) {
             map_[index] = value;
         }
     }
