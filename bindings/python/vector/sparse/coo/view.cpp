@@ -35,6 +35,11 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
                 return indices.size();
             }, self);
         })
+        .def("size", [](Py_CooSparseVectorViewIndices& self) -> std::size_t {
+            return std::visit([](const auto& indices) -> std::size_t {
+                return indices.size();
+            }, self);
+        })
         .def("__getitem__", [](Py_CooSparseVectorViewIndices& self, const std::size_t i) -> std::size_t {
             return std::visit([i](const auto& indices) -> std::size_t {
                 return indices[i];

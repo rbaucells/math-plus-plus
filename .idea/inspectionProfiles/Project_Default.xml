@@ -1,6 +1,9 @@
 <component name="InspectionProjectProfileManager">
   <profile version="1.0" is_locked="true">
     <option name="myName" value="Project Default" />
+    <inspection_tool class="AirWorkflowAgent" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="AirWorkflowFile" enabled="false" level="ERROR" enabled_by_default="false" />
+    <inspection_tool class="AirWorkflowVariable" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="AngularAmbiguousComponentTag" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="AngularBindingTypeMismatch" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="AngularCliAddDependency" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -89,6 +92,7 @@
     <inspection_tool class="CppAbstractFinalClass" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppAbstractVirtualFunctionCallInCtor" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="CppAccessSpecifierWithNoDeclarations" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
+    <inspection_tool class="CppAssignedValueIsNeverUsed" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppAwaiterTypeIsNotClass" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppBooleanIncrementExpression" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppBoostFormatBadCode" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -202,6 +206,7 @@
     <inspection_tool class="CppIncompatiblePointerConversion" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppIncompleteSwitchStatement" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppInconsistentNaming" enabled="false" level="HINT" enabled_by_default="false" />
+    <inspection_tool class="CppInitializedValueIsAlwaysRewritten" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppIntegralToPointerConversion" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppInvalidLineContinuation" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppJoinDeclarationAndAssignment" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
@@ -218,6 +223,7 @@
     <inspection_tool class="CppMissingKeywordThrow" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppModulePartitionWithSeveralPartitionUnits" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppMsExtAddressOfClassRValue" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="CppMsExtAddressOfParenthesizedMemberFunction" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppMsExtBindingRValueToLvalueReference" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppMsExtCopyElisionInCopyInitDeclarator" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppMsExtDoubleUserConversionInCopyInit" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -242,6 +248,7 @@
     <inspection_tool class="CppParameterMayBeConstPtrOrRef" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="CppParameterNamesMismatch" enabled="true" level="HINT" enabled_by_default="true" />
     <inspection_tool class="CppParameterNeverUsed" enabled="true" level="HINT" enabled_by_default="true" />
+    <inspection_tool class="CppParameterValueIsReassigned" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppPassValueParameterByConstReference" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="CppPointerConversionDropsQualifiers" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppPointerToIntegralConversion" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -254,6 +261,7 @@
     <inspection_tool class="CppPrintfBadFormat" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppPrintfExtraArg" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppPrintfMissedArg" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="CppPrintfMixedArgs" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="CppPrintfRiskyFormat" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppPrivateSpecialMemberFunctionIsNotImplemented" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppRangeBasedForIncompatibleReference" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -318,6 +326,7 @@
     <inspection_tool class="CppUnmatchedPragmaRegionDirective" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppUnnamedNamespaceInHeaderFile" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppUnnecessaryWhitespace" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="CppUnreachableCode" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CppUnsignedZeroComparison" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppUnusedIncludeDirective" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CppUseAlgorithmWithCount" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
@@ -346,6 +355,7 @@
     <inspection_tool class="CppZeroValuedExpressionUsedAsNullPointer" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CrateNotFound" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="CrateVersionInvalid" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="CrossQueryAmbiguousDataSourceInspection" enabled="false" level="ERROR" enabled_by_default="false" />
     <inspection_tool class="CssBrowserCompatibilityForProperties" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CssConvertColorToHexInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="CssConvertColorToRgbInspection" enabled="false" level="WARNING" enabled_by_default="false" />
@@ -652,15 +662,20 @@
     <inspection_tool class="MagicNumberJS" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="MakefileUnresolvedPrerequisite" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="MandatoryParamsAbsent" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="MarkdownDuplicateLinkDefinition" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="MarkdownIncorrectTableFormatting" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="MarkdownIncorrectlyNumberedListItem" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="MarkdownLazyBlockQuoteContinuation" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
     <inspection_tool class="MarkdownLinkDestinationWithSpaces" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="MarkdownNoTableBorders" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="MarkdownNonExistentInternetResource" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="MarkdownOutdatedTableOfContents" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="MarkdownSkillFrontMatter" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="MarkdownTablePipeInCodeSpan" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="MarkdownUnresolvedFileReference" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="MarkdownUnresolvedHeaderReference" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="MarkdownUnresolvedLinkLabel" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="MarkdownUnusedLinkDefinition" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="Misra" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="MissingFeatures" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="MongoJSDeprecationInspection" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -734,6 +749,7 @@
     <inspection_tool class="PyAssignmentToLoopOrWithParameterInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyAsyncCallInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyAttributeOutsideInitInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
+    <inspection_tool class="PyAttrsDataclassInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyAugmentAssignmentInspection" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
     <inspection_tool class="PyBroadExceptionInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyByteLiteralInspection" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -754,12 +770,14 @@
       </option>
     </inspection_tool>
     <inspection_tool class="PyDataclassInspection" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="PyDataclassTransformInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyDecoratorInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyDefaultArgumentInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyDeprecationInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyDictCreationInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyDictDuplicateKeysInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyDisjointBaseInspection" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="PyDivisionByZeroInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyDocstringTypesInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyDunderSlotsInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyEnumInspection" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -786,6 +804,7 @@
     <inspection_tool class="PyMissingOrEmptyDocstringInspection" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
     <inspection_tool class="PyMissingTypeHintsInspection" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
     <inspection_tool class="PyMockPatchArgumentCountInspection" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="PyMockPatchTargetInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyNamedTupleInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyNestedDecoratorsInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyNewStyleGenericSyntaxInspection" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -821,6 +840,7 @@
     <inspection_tool class="PySimplifyBooleanCheckInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PySingleQuotedDocstringInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyStatementEffectInspection" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="PyStdlibDataclassInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyStringConversionWithoutDunderMethodInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyStringFormatInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyStubPackagesAdvertiser" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -835,9 +855,11 @@
     <inspection_tool class="PyTypeAliasRedeclarationInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyTypeCheckerInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyTypeHintsInspection" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="PyTypeIgnoreWithoutCodeInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyTypedDictInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyUnboundLocalVariableInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyUnhashableInspection" enabled="true" level="ERROR" enabled_by_default="true" />
+    <inspection_tool class="PyUnknownIgnoreCodeInspection" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="PyUnnecessaryBackslashInspection" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="PyUnnecessaryCastInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="PyUnreachableCodeInspection" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -1103,6 +1125,7 @@
     <inspection_tool class="RsWrongGenericParametersNumber" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="RsWrongLifetimeParametersNumber" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="SSBasedInspection" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="SassScssDeprecatedIfFunction" enabled="false" level="WARNING" enabled_by_default="false" />
     <inspection_tool class="SassScssResolvedByNameOnly" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
     <inspection_tool class="SassScssUnresolvedMixin" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="SassScssUnresolvedPlaceholderSelector" enabled="true" level="WARNING" enabled_by_default="true" />
@@ -1110,6 +1133,12 @@
     <inspection_tool class="ShellCheck" enabled="true" level="ERROR" enabled_by_default="true" />
     <inspection_tool class="ShiftOutOfRangeJS" enabled="true" level="WARNING" enabled_by_default="true" />
     <inspection_tool class="SillyAssignmentJS" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="SingleQuotedShellVariable" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="SpecificationAmbiguity" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="SpecificationCognitiveLoad" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="SpecificationContradiction" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="SpecificationSecurity" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="SpecificationSemanticCoverage" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
     <inspection_tool class="SpellCheckingInspection" enabled="true" level="TYPO" enabled_by_default="true">
       <option name="processCode" value="true" />
       <option name="processLiterals" value="true" />

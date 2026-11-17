@@ -29,12 +29,12 @@ concept dok_sparse_vector_like = requires (const T constV, T v, std::size_t i, t
 
     requires requires(std::ranges::range_value_t<std::remove_cvref_t<decltype(constV.map())>> pair) {
         requires std::same_as<std::remove_cvref_t<decltype(pair.first)>, std::size_t>;
-        requires lossless_convertible<std::remove_cvref_t<decltype(pair.second)>, typename T::ValueType>;
+        requires std::convertible_to<std::remove_cvref_t<decltype(pair.second)>, typename T::ValueType>;
     };
 
     requires requires(std::ranges::range_value_t<std::remove_cvref_t<decltype(v.map())>> pair) {
         requires std::same_as<std::remove_cvref_t<decltype(pair.first)>, std::size_t>;
-        requires lossless_convertible<std::remove_cvref_t<decltype(pair.second)>, typename T::ValueType>;
+        requires std::convertible_to<std::remove_cvref_t<decltype(pair.second)>, typename T::ValueType>;
         { pair.second = typename T::ValueType{} };
     };
 };

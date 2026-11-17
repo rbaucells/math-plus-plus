@@ -19,7 +19,6 @@ def test_CooSparseVector_default_constructor():
     telemetry_tests.asserts(TelemetryStats(move_constructs=1))
     # TODO: Check if values and indices are None/nullptr
 
-
 def test_CooSparseVector_sized_constructor():
     # act
     telemetry_tests.start()

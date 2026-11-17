@@ -40,7 +40,7 @@ struct DokSparseVector {
     /**
      * @brief Sized constructor.
      *
-     * Creates a vector of size n with 0 nnz elements.
+     * Creates a vector of size 'n' with 0 nnz elements.
      * Does not allocate memory on heap.
      *
      * @param n Size of constructed vector.
@@ -75,7 +75,7 @@ struct DokSparseVector {
      * @param range Any sized range type of T, std::size_t tuples. Representing value and index.
      */
     template<std::ranges::sized_range R> requires (is_tuple_v<std::ranges::range_value_t<R>> && lossless_convertible<std::tuple_element_t<0, std::ranges::range_value_t<R>>, std::size_t> && std::is_same_v<std::tuple_element_t<1, std::ranges::range_value_t<R>>, T>)
-    DokSparseVector(const std::size_t n, R range) : n_(n), map_() {
+    DokSparseVector(const std::size_t n, const R& range) : n_(n), map_() {
         for (const auto& nonZeroElement: range) {
             const auto index = std::get<0>(nonZeroElement);
             map_[index] = std::get<1>(nonZeroElement);
@@ -254,6 +254,36 @@ struct DokSparseVector {
     }
 
     /**
+     * @brief Creates a new vector that is an exact copy of this represented as a DokSparseVector<U>.
+     * @tparam U Scalar type of new dense vector.
+     * @return Copy of this of type DokSparseVector<U>.
+     * @warning Does not follow standard conversion rules, will convert any type to any type even if it means losing precision.
+     */
+    template<scalar U>
+    DokSparseVector<U> as_type() const {
+        if constexpr (std::is_same_v<U, T>) {
+            return *this;
+        }
+        else if constexpr (lossless_convertible<T, U>) {
+            return DokSparseVector<U>(*this);
+        }
+        else {
+            DokSparseVector<U> result = DokSparseVector<U>(n());
+
+            for (const auto& [index, value] : result.map()) {
+                if constexpr (isComplex && real<U>) {
+                    result.map()[index] = static_cast<U>(std::real(value));
+                }
+                else {
+                    result.map()[index] = static_cast<U>(value);
+                }
+            }
+
+            return result;
+        }
+    }
+
+    /**
      * @brief Accesses the element at a provided index.
      *
      * Retrieves the element at (i).
@@ -310,6 +340,24 @@ struct DokSparseVector {
             map_[i] = v;
             Telemetry::emit_allocation();
         }
+    }
+
+    /**
+     * @brief Reshapes the sparse vector to size 'newN'.
+     * If vector is shrinking and 'deleteOutOfBounds' is true, O(nnz) time complexity.
+     * 'deleteOutOfBounds' is meaningless if vector is growing.
+     *
+     * @param newN New size of sparse vector
+     * @param deleteOutOfBounds Whether to discard non-zero elements that no longer fit in the vector.
+     */
+    void reshape(const std::size_t newN, const bool deleteOutOfBounds = true) {
+        if (newN < n_ && deleteOutOfBounds) {
+            std::erase_if(map_, [&](const auto item) -> bool {
+                return item.first >= newN;
+            });
+        }
+
+        n_ = newN;
     }
 
     /**

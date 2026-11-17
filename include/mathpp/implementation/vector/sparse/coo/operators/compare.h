@@ -62,75 +62,6 @@ template<coo_sparse_vector_like T, coo_sparse_vector_like U, coo_sparse_vector_l
     }(a.values(), b.values(), args.values()...);
 }
 
-template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ranges::range_value_t<R>> requires coo_sparse_vector_like<std::ranges::range_value_t<R>>
-[[nodiscard]] bool compare(const Precision<underlying_type_t<typename T::ValueType>> precision, const R& args) {
-    if (args.size() < 2) {
-        throw InvalidSizeException("Cannot compare with less than 2 coo sparse vector arguments");
-    }
-
-    const std::size_t n = (*args.begin()).n();
-
-    for (const T& v : args) {
-        if (v.n() != n) {
-            return false;
-        }
-    }
-
-    std::vector<std::pair<decltype(std::begin(args[0].values())), decltype(std::end(args[0].values()))>> valuesIts(args.size());
-    std::vector<std::pair<decltype(std::begin(args[0].indices())), decltype(std::end(args[0].indices()))>> indicesIts(args.size());
-
-    for (std::size_t i = 0; i < args.size(); i++) {
-        const auto values = args[i].values();
-        const auto indices = args[i].indices();
-        valuesIts[i] = {values.begin(), values.end()};
-        indicesIts[i] = {indices.begin(), indices.end()};
-    }
-
-    for (;;) {
-        const bool aValuesEnd = valuesIts[0].first == valuesIts[0].second;
-        const bool aIndicesEnd = indicesIts[0].first == indicesIts[0].second;
-
-        if (aValuesEnd != aIndicesEnd) {
-            return false;
-        }
-
-        for (std::size_t i = 0; i < args.size(); i++) {
-            if ((valuesIts[i].first == valuesIts[i].second) != aValuesEnd) {
-                return false;
-            }
-
-            if ((indicesIts[i].first == indicesIts[i].second) != aIndicesEnd) {
-                return false;
-            }
-        }
-
-        if (aValuesEnd || aIndicesEnd) {
-            return true;
-        }
-
-        auto valuesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> T::ValueType {
-            return *valuesIts[ii].first;
-        });
-
-        if (!compare(precision, valuesAccessor)) {
-            return false;
-        }
-
-        auto indicesAccessor = std::views::iota(0u, args.size()) | std::views::transform([&](const std::size_t ii) -> std::size_t {
-            return *indicesIts[ii].first;
-        });
-
-        if (!compare(indicesAccessor)) {
-            return false;
-        }
-
-        for (std::size_t i = 0; i < args.size(); i++) {
-            ++(valuesIts[i].first);
-            ++(indicesIts[i].first);
-        }
-    }
-}
-
 template<coo_sparse_vector_like... ARGS> requires has_common_type<typename ARGS::ValueType...>
 struct CooSparseVectorCompareExpr {
     std::tuple<const ARGS&...> args;
@@ -166,6 +97,90 @@ struct CooSparseVectorCompareExpr {
 template<coo_sparse_vector_like T, coo_sparse_vector_like U> requires has_common_type<typename T::ValueType, typename U::ValueType>
 CooSparseVectorCompareExpr<T, U> operator==(const T& a, const U& b) {
     return CooSparseVectorCompareExpr<T, U>(Precision(epsilon<underlying_type_t<std::common_type_t<typename T::ValueType, typename U::ValueType>>>()), a, b);
+}
+
+template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ranges::range_value_t<R>> requires coo_sparse_vector_like<std::ranges::range_value_t<R>>
+[[nodiscard]] bool compare(const Precision<underlying_type_t<typename T::ValueType>> precision, const R& args) {
+    struct Storage {
+        RangeStorage<decltype(std::declval<const T&>().values())> valuesRange;
+        RangeStorage<decltype(std::declval<const T&>().indices())> indicesRange;
+
+        std::ranges::iterator_t<decltype(valuesRange)> valuesIt;
+        const std::ranges::sentinel_t<decltype(valuesRange)> valuesEnd;
+        std::ranges::iterator_t<decltype(indicesRange)> indicesIt;
+        const std::ranges::sentinel_t<decltype(indicesRange)> indicesEnd;
+
+        explicit Storage(const T& arg) : valuesRange(arg.values()), indicesRange(arg.indices()), valuesIt(std::ranges::begin(valuesRange)), valuesEnd(std::ranges::end(valuesRange)), indicesIt(std::ranges::begin(indicesRange)), indicesEnd(std::ranges::end(indicesRange)) {}
+    };
+
+    if (args.size() < 2) {
+        throw InvalidSizeException("Cannot compare with less than 2 coo sparse vector arguments");
+    }
+
+    const std::size_t n = (*args.begin()).n();
+
+    for (const T& v : args) {
+        if (v.n() != n) {
+            return false;
+        }
+    }
+
+    std::vector<Storage> storage;
+    storage.reserve(args.size());
+
+    for (const auto& arg : args) {
+        storage.emplace_back(arg);
+    }
+
+    for (;;) {
+        const bool aValuesEnd = storage[0].valuesIt == storage[0].valuesEnd;
+        const bool aIndicesEnd = storage[0].indicesIt == storage[0].indicesEnd;
+
+        if (aValuesEnd != aIndicesEnd) {
+            return false;
+        }
+
+        for (std::size_t i = 1; i < args.size(); i++) {
+            if ((storage[i].valuesIt == storage[i].valuesEnd) != aValuesEnd) {
+                return false;
+            }
+
+            if ((storage[i].indicesIt == storage[i].indicesEnd) != aIndicesEnd) {
+                return false;
+            }
+        }
+
+        if (aValuesEnd) {
+            return true;
+        }
+
+        auto valuesAccessor = storage | std::views::transform([](const Storage& c) -> T::ValueType {
+            return *c.valuesIt;
+        });
+
+        if (!compare(precision, valuesAccessor)) {
+            return false;
+        }
+
+        auto indicesAccessor = storage | std::views::transform([](Storage& c) -> std::size_t {
+            const std::size_t i = *c.indicesIt;
+
+            // doing this here cuz remove one loop of all arguments since this should be the last time we see this c anyway.
+            ++c.valuesIt;
+            ++c.indicesIt;
+
+            return i;
+        });
+
+        if (!compare(indicesAccessor)) {
+            return false;
+        }
+    }
+}
+
+template<std::ranges::random_access_range R, coo_sparse_vector_like T = std::ranges::range_value_t<R>> requires coo_sparse_vector_like<std::ranges::range_value_t<R>>
+[[nodiscard]] bool compare(const R& range) {
+    return compare(Precision(epsilon<underlying_type_t<typename T::ValueType>>()), range);
 }
 
 template<coo_sparse_vector_like T>

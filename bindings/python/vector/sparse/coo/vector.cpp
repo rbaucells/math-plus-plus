@@ -28,11 +28,6 @@ void coo_sparse_vector_bindings(py::module_& m) {
                 return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n);
             });
         }), py::arg("dt"), py::arg("n"), "Constructs a CooSparseVector whose elements are of dtype 'dt' of size 'n'.")
-        .def(py::init([](const py::dtype dt, const std::size_t n, const std::size_t nnz) -> Py_CooSparseVector {
-            return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
-                return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n, nnz);
-            });
-        }), py::arg("dt"), py::arg("n"), py::arg("nnz"), "Constructs a CooSparseVector whose elements are of dtype 'dt' of size 'n' and with 'nnz' number of non-zero elements.")
         .def(py::init([](const std::size_t n, const py::sequence sequence) -> Py_CooSparseVector {
             const auto [dt, et, size] = get_sequence_info_pairs(sequence);
 
@@ -41,8 +36,8 @@ void coo_sparse_vector_bindings(py::module_& m) {
             }
 
             return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
-                auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<T, std::size_t> {
-                    return { py::cast<T>(sequence[i].begin()), py::cast<std::size_t>(sequence[i].end()) };
+                auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<std::size_t, T> {
+                    return { py::cast<std::size_t>(sequence[i][py::cast(1)]), py::cast<T>(sequence[i][py::cast(0)]) };
                 });
 
                 return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n, wrapper);
@@ -58,8 +53,8 @@ void coo_sparse_vector_bindings(py::module_& m) {
             return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
                 return dispatch_dt(sequenceDt, [&]<typename U>() -> Py_CooSparseVector {
                     if constexpr (lossless_convertible<U, T>) {
-                        auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<T, std::size_t> {
-                            return { py::cast<T>(sequence[i][py::cast(0)]), py::cast<std::size_t>(sequence[i][py::cast(1)]) };
+                        auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<std::size_t, T> {
+                            return { py::cast<std::size_t>(sequence[i][py::cast(1)]), py::cast<T>(sequence[i][py::cast(0)]) };
                         });
 
                         return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n, wrapper);

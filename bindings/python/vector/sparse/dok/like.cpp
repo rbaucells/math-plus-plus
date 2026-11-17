@@ -6,15 +6,15 @@
 
 namespace py = pybind11;
 
-py::class_<DokSparseVectorLikeBase, SparseVectorLikeBase> vector_sparse_coo_coo_sparse_vector_like_bindings(py::module_& m) {
-    py::class_<DokSparseVectorLikeBase, SparseVectorLikeBase> coo_sparse_vector_like_base_py(m, "DokSparseVectorLike", "Any dicitonary of keys sparse vector. Dictionary must be sorted");
+py::class_<DokSparseVectorLikeBase, SparseVectorLikeBase> vector_sparse_dok_dok_sparse_vector_like_bindings(py::module_& m) {
+    py::class_<DokSparseVectorLikeBase, SparseVectorLikeBase> dok_sparse_vector_like_base_py(m, "DokSparseVectorLike", "Any dicitonary of keys sparse vector. Dictionary must be sorted");
 
-    coo_sparse_vector_like_base_py
+    dok_sparse_vector_like_base_py
         .def(py::init<>())
-        .def("map", [](VectorLikeBase&) -> py::object {
+        .def("map", [](SparseVectorLikeBase&) -> py::object {
             PyErr_SetString(PyExc_NotImplementedError, "map function not implemented");
             throw py::error_already_set();
         }, "Returns map object");
 
-    return coo_sparse_vector_like_base_py;
+    return dok_sparse_vector_like_base_py;
 }

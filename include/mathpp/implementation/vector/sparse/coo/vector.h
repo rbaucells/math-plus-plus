@@ -55,6 +55,7 @@ struct CooSparseVector {
      *
      * @param n Size of constructed vector.
      * @param nnz Number of non-zero elements in constructed vector.
+     * @warning Vector will be in invalid state since uninitialized in values and indices. Use only if you are going to set values through raw pointers.
      */
     explicit CooSparseVector(const std::size_t n, const std::size_t nnz) : n_(n), nnz_(nnz), values_(new T[nnz]), indices_(new std::size_t[nnz]) {
         Telemetry::emit_allocation();
@@ -94,7 +95,7 @@ struct CooSparseVector {
      * @note 'range' must be sorted in increasing indices.
      */
     template<std::ranges::sized_range R> requires (is_tuple_v<std::ranges::range_value_t<R>> && lossless_convertible<std::tuple_element_t<0, std::ranges::range_value_t<R>>, std::size_t> && std::is_same_v<std::tuple_element_t<1, std::ranges::range_value_t<R>>, T>)
-    CooSparseVector(const std::size_t n, R range) : n_(n), nnz_(range.size()), values_(new T[nnz_]), indices_(new std::size_t[nnz_]) {
+    CooSparseVector(const std::size_t n, const R& range) : n_(n), nnz_(range.size()), values_(new T[nnz_]), indices_(new std::size_t[nnz_]) {
         std::size_t i = 0;
         for (const auto& nonZeroElement: range) {
             indices_[i] = std::get<0>(nonZeroElement);
@@ -326,9 +327,9 @@ struct CooSparseVector {
     }
 
     /**
-     * @brief Creates a new vector that is an exact copy of this represented as a DenseVector<U>.
+     * @brief Creates a new vector that is an exact copy of this represented as a CooSparseVector<U>.
      * @tparam U Scalar type of new dense vector.
-     * @return Copy of this of type DenseVector<U>.
+     * @return Copy of this of type CooSparseVector<U>.
      * @warning Does not follow standard conversion rules, will convert any type to any type even if it means losing precision.
      */
     template<scalar U>
@@ -340,9 +341,9 @@ struct CooSparseVector {
             return CooSparseVector<U>(*this);
         }
         else {
-            CooSparseVector<U> result = CooSparseVector<U>(n(), nnz());
+            CooSparseVector<U> result = CooSparseVector<U>(n_, nnz_);
 
-            for (std::size_t i = 0; i < nnz(); i++) {
+            for (std::size_t i = 0; i < nnz_; i++) {
                 if constexpr (isComplex && real<U>) {
                     result.rawValues()[i] = static_cast<U>(std::real(values_[i]));
                 }

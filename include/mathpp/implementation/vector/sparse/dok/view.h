@@ -123,6 +123,10 @@ struct DokSparseVectorView {
             return view_.owner().map().at(i + view_.offset());
         }
 
+        [[nodiscard]] std::size_t size() const {
+            return transformView_.size();
+        }
+
         [[nodiscard]] T& at(std::size_t) {
             static_assert(false, "Cannot edit owner map through view");
         }
