@@ -53,7 +53,7 @@ def test_CooSparseVector_initializer_list_constructor():
     expected.set(5, 6)
     # act
     telemetry_tests.start()
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(2, 1), (4, 3), (6, 5)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(1, 2), (3, 4), (5, 6)])
     telemetry_tests.end()
     # assert
     assert compare(a, expected)
@@ -62,7 +62,7 @@ def test_CooSparseVector_initializer_list_constructor():
 
 def test_CooSparseVector_range_constructor():
     # arrange
-    rng = [(1.5, 0), (3.5, 2), (5.5, 4)]
+    rng = [(0, 1.5), (2, 3.5), (4, 5.5)]
     expected = CooSparseVector(numpy.dtypes.Float64DType(), 6)
     expected.set(0, 1.5)
     expected.set(2, 3.5)
@@ -78,7 +78,7 @@ def test_CooSparseVector_range_constructor():
 
 def test_CooSparseVector_copy_constructor_from_same_type():
     # arrange
-    expected = CooSparseVector(numpy.dtypes.Float32DType(), 6, [(2, 1), (4, 3)])
+    expected = CooSparseVector(numpy.dtypes.Float32DType(), 6, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     b = CooSparseVector.copy(expected)
@@ -94,7 +94,7 @@ def test_CooSparseVector_copy_constructor_from_same_type():
 
 def test_CooSparseVector_copy_constructor_from_diff_type():
     # arrange
-    expected = CooSparseVector(numpy.dtypes.Int32DType(), 6, [(2, 1), (4, 3)])
+    expected = CooSparseVector(numpy.dtypes.Int32DType(), 6, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     b = CooSparseVector.copy(numpy.dtypes.Complex128DType(), expected)
@@ -110,7 +110,7 @@ def test_CooSparseVector_copy_constructor_from_diff_type():
 
 def test_CooSparseVector_copy_constructor_from_like():
     # arrange
-    expected = SimpleCooSparseVectorLike(6, [(2, 1), (4, 3)])
+    expected = SimpleCooSparseVectorLike(6, [(1, 2), (3, 4)])
     expected_vector = CooSparseVector(numpy.dtypes.Float32DType(), 6)
     expected_vector.set(1, 2)
     expected_vector.set(3, 4)
@@ -127,8 +127,8 @@ def test_CooSparseVector_copy_constructor_from_like():
 
 def test_CooSparseVector_move_constructor():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float64DType(), 6, [(2, 1), (4, 3)])
-    expected = CooSparseVector(numpy.dtypes.Float64DType(), 6, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Float64DType(), 6, [(1, 2), (3, 4)])
+    expected = CooSparseVector(numpy.dtypes.Float64DType(), 6, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     b = CooSparseVector.move(a)
@@ -146,7 +146,7 @@ def test_CooSparseVector_move_constructor():
 
 def test_CooSparseVector_as_type():
     # arrange
-    expected = CooSparseVector(numpy.dtypes.Float32DType(), 6, [(numpy.float32(2.5), 1), (numpy.float32(4.21), 3)])
+    expected = CooSparseVector(numpy.dtypes.Float32DType(), 6, [(1, numpy.float32(2.5)), (3, numpy.float32(4.21))])
     # act
     telemetry_tests.start()
     result1 = expected.as_type(numpy.dtypes.Float64DType())
@@ -159,8 +159,8 @@ def test_CooSparseVector_as_type():
     telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=2))
 
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int32DType(), 6, [(2, 1), (4, 3)])
-    expectedA = CooSparseVector(numpy.dtypes.Int16DType(), 6, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Int32DType(), 6, [(1, 2), (3, 4)])
+    expectedA = CooSparseVector(numpy.dtypes.Int16DType(), 6, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     result2 = a.as_type(numpy.dtypes.Int16DType())
@@ -173,8 +173,8 @@ def test_CooSparseVector_as_type():
     telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
 
     # arrange
-    c = CooSparseVector(numpy.dtypes.Complex128DType(), 6, [(2.4 - 1j, 1), (-5, 3)])
-    epectedC = CooSparseVector(numpy.dtypes.Float32DType(), 6, [(numpy.float32(2.4), 1), (-5, 3)])
+    c = CooSparseVector(numpy.dtypes.Complex128DType(), 6, [(1, 2.4 - 1j), (3, -5)])
+    epectedC = CooSparseVector(numpy.dtypes.Float32DType(), 6, [(1, numpy.float32(2.4)), (3, -5)])
     # act
     telemetry_tests.start()
     result3 = c.as_type(numpy.dtypes.Float32DType())
@@ -187,8 +187,8 @@ def test_CooSparseVector_as_type():
     telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
 
     # arrange
-    d = CooSparseVector(numpy.dtypes.Complex128DType(), 6, [(2.4 - 1j, 1), (-5 + 25j, 3)])
-    expectedD = CooSparseVector(numpy.dtypes.Complex64DType(), 6, [(numpy.complex64(2.4 - 1j), 1), (numpy.complex64(-5 + 25j), 3)])
+    d = CooSparseVector(numpy.dtypes.Complex128DType(), 6, [(1, 2.4 - 1j), (3, -5 + 25j)])
+    expectedD = CooSparseVector(numpy.dtypes.Complex64DType(), 6, [(1, numpy.complex64(2.4 - 1j)), (3, numpy.complex64(-5 + 25j))])
     # act
     telemetry_tests.start()
     result4 = d.as_type(numpy.dtypes.Complex64DType())
@@ -203,7 +203,7 @@ def test_CooSparseVector_as_type():
 
 def test_CooSparseVector_get():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     val = a.get(3)
@@ -213,7 +213,7 @@ def test_CooSparseVector_get():
     telemetry_tests.asserts(TelemetryStats())
 
     # arrange
-    b = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    b = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     val_zero = b.get(2)
@@ -223,7 +223,7 @@ def test_CooSparseVector_get():
     telemetry_tests.asserts(TelemetryStats())
 
     # arrange
-    c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act / assert
     telemetry_tests.start()
     with pytest.raises(ValueError):
@@ -234,7 +234,7 @@ def test_CooSparseVector_get():
 
 def test_CooSparseVector_set():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 2), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(0, 1), (2, 2), (3, 4)])
     # act
     telemetry_tests.start()
     a.set(3, 67)
@@ -252,7 +252,7 @@ def test_CooSparseVector_set():
     telemetry_tests.asserts(TelemetryStats())
 
     # arrange
-    b = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    b = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     b.set(2, 67)
@@ -271,7 +271,7 @@ def test_CooSparseVector_set():
     telemetry_tests.asserts(TelemetryStats(allocations=2, deallocations=2))
 
     # arrange
-    c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 1), (4, 3)])
+    c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(0, 1), (1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     c.set(1, 0)
@@ -288,7 +288,7 @@ def test_CooSparseVector_set():
     telemetry_tests.asserts(TelemetryStats(allocations=2, deallocations=2))
 
     # arrange
-    d = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    d = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     d.set(2, 0)
@@ -315,33 +315,21 @@ def test_CooSparseVector_set():
 
 def test_CooSparseVector_reshape():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 2), (4, 3)])
-    expected1 = CooSparseVector(numpy.dtypes.Float32DType(), 3, [(1, 0), (2, 2)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(0, 1), (2, 2), (3, 4)])
+    expected1 = CooSparseVector(numpy.dtypes.Float32DType(), 3, [(0, 1), (2, 2)])
     # act
-    before_values = a.values()
-    before_indices = a.indices()
     telemetry_tests.start()
-    a.reshape(3, True)
+    a.reshape(3)
     telemetry_tests.end()
     # assert
     assert compare(a, expected1)
     telemetry_tests.asserts(TelemetryStats(allocations=2, deallocations=2))
     # arrange
-    b = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 2), (4, 3)])
-    expected2 = CooSparseVector(numpy.dtypes.Float32DType(), 3, [(1, 0), (2, 2)])
+    c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(0, 1), (2, 2), (3, 4)])
+    expected3 = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(0, 1), (2, 2), (3, 4)])
     # act
     telemetry_tests.start()
-    b.reshape(3, False)
-    telemetry_tests.end()
-    # assert
-    assert compare(b, expected2)
-    telemetry_tests.asserts(TelemetryStats())
-    # arrange
-    c = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 0), (2, 2), (4, 3)])
-    expected3 = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(1, 0), (2, 2), (4, 3)])
-    # act
-    telemetry_tests.start()
-    c.reshape(7, True)
+    c.reshape(7)
     telemetry_tests.end()
     # assert
     assert compare(c, expected3)
@@ -350,7 +338,7 @@ def test_CooSparseVector_reshape():
 
 def test_CooSparseVector_nnz():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     nnz = a.nnz()
@@ -362,7 +350,7 @@ def test_CooSparseVector_nnz():
 
 def test_CooSparseVector_n():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     n = a.n()
@@ -374,7 +362,7 @@ def test_CooSparseVector_n():
 
 def test_CooSparseVector_values():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int32DType(), 5, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Int32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     values = a.values()
@@ -389,7 +377,7 @@ def test_CooSparseVector_values():
 
 def test_CooSparseVector_indices():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int32DType(), 5, [(2, 1), (4, 3)])
+    a = CooSparseVector(numpy.dtypes.Int32DType(), 5, [(1, 2), (3, 4)])
     # act
     telemetry_tests.start()
     indices = a.indices()
@@ -400,37 +388,6 @@ def test_CooSparseVector_indices():
     indices[0] = 0
     assert a.get(0) == 2
     telemetry_tests.asserts(TelemetryStats())
-
-
-def test_CooSparseVector_values():
-    # arrange
-    a = CooSparseVector(numpy.dtypes.Int32DType(), 5, [(2, 1), (4, 3)])
-    # act
-    telemetry_tests.start()
-    values = a.values()
-    telemetry_tests.end()
-    # assert
-    assert values[0] == 2
-    assert values[1] == 4
-    values[1] = 67
-    assert a.get(3) == 67
-    telemetry_tests.asserts(TelemetryStats())
-
-
-def test_CooSparseVector_indices():
-    # arrange
-    a = CooSparseVector(numpy.dtypes.Int32DType(), 5, [(2, 1), (4, 3)])
-    # act
-    telemetry_tests.start()
-    indices = a.indices()
-    telemetry_tests.end()
-    # assert
-    assert indices[0] == 1
-    assert indices[1] == 3
-    indices[1] = 67
-    assert a.indices()[1] == 67
-    telemetry_tests.asserts(TelemetryStats())
-
 
 def test_CooSparseVector_is_complex():
     # arrange

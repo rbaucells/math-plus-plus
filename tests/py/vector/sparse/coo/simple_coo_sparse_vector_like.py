@@ -7,12 +7,12 @@ from mathpy import *
 
 
 class SimpleCooSparseVectorLike(CooSparseVectorLike):
-    def __init__(self, n: int, data: list[tuple[Any, int]]) -> None:
+    def __init__(self, n: int, data: list[tuple[int, Any]]) -> None:
         super().__init__()
         self.n_ = n
         self.nnz_ = len(data)
-        self.values_: list[Any] = [value for value, _ in data]
-        self.indices_: list[int] = [index for _, index in data]
+        self.values_: list[Any] = [value for _, value in data]
+        self.indices_: list[int] = [index for index, _ in data]
         self.dtype_ = detail.get_sequence_info_pairs(data)[0]
 
     def dtype(self) -> numpy.dtype[typing.Any]:

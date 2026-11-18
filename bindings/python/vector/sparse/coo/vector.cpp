@@ -28,6 +28,11 @@ void coo_sparse_vector_bindings(py::module_& m) {
                 return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n);
             });
         }), py::arg("dt"), py::arg("n"), "Constructs a CooSparseVector whose elements are of dtype 'dt' of size 'n'.")
+        .def(py::init([](const py::dtype dt, const std::size_t n, const std::size_t nnz) -> Py_CooSparseVector {
+            return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
+                return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n, nnz);
+            });
+        }), py::arg("dt"), py::arg("n"), py::arg("nnz"), "Constructs a CooSparseVector whose elements are of dtype 'dt' of size 'n' with 'nnz' elements. Use only if you are going to immedietly directly modify the values and indices array as vector will be invalid.")
         .def(py::init([](const std::size_t n, const py::sequence sequence) -> Py_CooSparseVector {
             const auto [dt, et, size] = get_sequence_info_pairs(sequence);
 
@@ -37,7 +42,7 @@ void coo_sparse_vector_bindings(py::module_& m) {
 
             return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
                 auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<std::size_t, T> {
-                    return { py::cast<std::size_t>(sequence[i][py::cast(1)]), py::cast<T>(sequence[i][py::cast(0)]) };
+                    return { py::cast<std::size_t>(sequence[i][py::cast(0)]), py::cast<T>(sequence[i][py::cast(1)]) };
                 });
 
                 return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n, wrapper);
@@ -54,7 +59,7 @@ void coo_sparse_vector_bindings(py::module_& m) {
                 return dispatch_dt(sequenceDt, [&]<typename U>() -> Py_CooSparseVector {
                     if constexpr (lossless_convertible<U, T>) {
                         auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<std::size_t, T> {
-                            return { py::cast<std::size_t>(sequence[i][py::cast(1)]), py::cast<T>(sequence[i][py::cast(0)]) };
+                            return { py::cast<std::size_t>(sequence[i][py::cast(0)]), py::cast<T>(sequence[i][py::cast(1)]) };
                         });
 
                         return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>, n, wrapper);
@@ -164,11 +169,11 @@ void coo_sparse_vector_bindings(py::module_& m) {
                 }, self);
             });
         }, py::arg("i"), py::arg("v"), "Sets the vector's element at index 'i' to 'v'. Checks 'i' is within bounds. O(nnz)")
-        .def("reshape", [](Py_CooSparseVector& self, const std::size_t newN, const bool deleteOutOfBounds) -> void {
+        .def("reshape", [](Py_CooSparseVector& self, const std::size_t newN) -> void {
             std::visit([&]<typename T>(CooSparseVector<T>& vec) -> void {
-                vec.reshape(newN, deleteOutOfBounds);
+                vec.reshape(newN);
             }, self);
-        }, py::arg("newN"), py::arg("deleteOutOfBounds") = true, "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector if 'deleteOutOfBounds' is true")
+        }, py::arg("newN"), "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector")
         .def("indices", [](Py_CooSparseVector& self) -> py::array_t<std::size_t> {
             return std::visit([]<typename T>(CooSparseVector<T>& v) -> py::array_t<std::size_t> {
                 size_t total_elements = v.nnz();

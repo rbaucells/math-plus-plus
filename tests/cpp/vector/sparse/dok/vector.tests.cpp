@@ -373,6 +373,33 @@ TEST(dok_sparse_vector_set, given_invalid_index_should_throw) {
     TelemetryTests::asserts({});
 }
 #pragma endregion
+#pragma region reshape
+TEST(dok_sparse_vector_reshape, given_smaller_size_and_delete_should_shrink) {
+    // arrange
+    DokSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
+    const DokSparseVector<float> expected(3, {{0, 1}, {2, 2}});
+    // act
+    TelemetryTests::start();
+    a.reshape(3);
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(Precision(0.001f), a, expected));
+    TelemetryTests::asserts({});
+}
+
+TEST(dok_sparse_vector_reshape, given_bigger_size_and_delete_should_grow) {
+    // arrange
+    DokSparseVector<float> a(5, {{0, 1}, {2, 2}, {3, 4}});
+    const DokSparseVector<float> expected(7, {{0, 1}, {2, 2}, {3, 4}});
+    // act
+    TelemetryTests::start();
+    a.reshape(7);
+    TelemetryTests::end();
+    // assert
+    ASSERT_TRUE(compare(Precision(0.001f), a, expected));
+    TelemetryTests::asserts({});
+}
+#pragma endregion
 #pragma region nnz
 TEST(dok_sparse_vector_nnz, given_dok_sparse_vector_should_return_nnz) {
     // arrange

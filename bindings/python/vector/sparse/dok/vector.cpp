@@ -164,9 +164,9 @@ void dok_sparse_vector_bindings(py::module_& m) {
                 }, self);
             });
         }, py::arg("i"), py::arg("v"), "Sets the vector's element at index 'i' to 'v'. Checks 'i' is within bounds. O(nnz)")
-        .def("reshape", [](Py_DokSparseVector& self, const std::size_t newN, const bool deleteOutOfBounds) -> void {
+        .def("reshape", [](Py_DokSparseVector& self, const std::size_t newN) -> void {
             std::visit([&]<typename T>(DokSparseVector<T>& vec) -> void {
-                vec.reshape(newN, deleteOutOfBounds);
+                vec.reshape(newN);
             }, self);
-        }, py::arg("newN"), py::arg("deleteOutOfBounds") = true, "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector if 'deleteOutOfBounds' is true");
+        }, py::arg("newN"), "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector");
 }

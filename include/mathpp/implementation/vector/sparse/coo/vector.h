@@ -503,37 +503,33 @@ struct CooSparseVector {
     /**
      * @brief Reshapes the sparse vector to size 'newN'.
      * If vector is shrinking, O(nnz) time complexity.
-     * if 'deleteOutOfBounds' is true, allocates 'sizeof(std::size_t) * nnz still in vector + sizeof(T) * nnz still in vector' and emits 2x allocation and 2x deallocation.
-     * 'deleteOutOfBounds' is meaningless if vector is growing.
+     * Allocates 'sizeof(std::size_t) * nnz still in vector + sizeof(T) * nnz still in vector' and emits 2x allocation and 2x deallocation.
      *
      * @param newN New size of sparse vector
-     * @param deleteOutOfBounds Whether to discard non zero elements that no longer fit in the vector.
      */
-    void reshape(const std::size_t newN, const bool deleteOutOfBounds = true) {
+    void reshape(const std::size_t newN) {
         if (newN < n_) {
             for (std::size_t i = 0; i < nnz_; i++) {
                 if (indices_[i] >= newN) {
-                    if (deleteOutOfBounds) {
-                        std::size_t* tempIndices = new std::size_t[nnz_ - (i + 1)];
-                        Telemetry::emit_allocation();
+                    std::size_t* tempIndices = new std::size_t[nnz_ - (i + 1)];
+                    Telemetry::emit_allocation();
 
-                        std::memcpy(tempIndices, indices_, sizeof(std::size_t) * i);
+                    std::memcpy(tempIndices, indices_, sizeof(std::size_t) * i);
 
-                        delete[] indices_;
-                        Telemetry::emit_deallocation();
+                    delete[] indices_;
+                    Telemetry::emit_deallocation();
 
-                        indices_ = tempIndices;
+                    indices_ = tempIndices;
 
-                        T* tempValues = new T[nnz_ - (i + 1)];
-                        Telemetry::emit_allocation();
+                    T* tempValues = new T[nnz_ - (i + 1)];
+                    Telemetry::emit_allocation();
 
-                        std::memcpy(tempValues, values_, sizeof(T) * i);
+                    std::memcpy(tempValues, values_, sizeof(T) * i);
 
-                        delete[] values_;
-                        Telemetry::emit_deallocation();
+                    delete[] values_;
+                    Telemetry::emit_deallocation();
 
-                        values_ = tempValues;
-                    }
+                    values_ = tempValues;
 
                     nnz_ = nnz_ - (i - 1);
 

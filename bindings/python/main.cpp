@@ -267,8 +267,8 @@ std::tuple<py::dtype, EType, std::size_t> get_sequence_info_pairs(const py::sequ
             throw py::type_error("Cannot get 1d sequence info on sequence not of pairs");
         }
 
-        dtypes[i] = get_dtype(*tuple.begin());
-        et |= get_etype(*tuple.begin());
+        dtypes[i] = get_dtype(*tuple[1]);
+        et |= get_etype(*tuple[1]);
 
         ++i;
     }

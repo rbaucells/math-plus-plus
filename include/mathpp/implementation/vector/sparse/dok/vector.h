@@ -344,14 +344,12 @@ struct DokSparseVector {
 
     /**
      * @brief Reshapes the sparse vector to size 'newN'.
-     * If vector is shrinking and 'deleteOutOfBounds' is true, O(nnz) time complexity.
-     * 'deleteOutOfBounds' is meaningless if vector is growing.
+     * If vector is shrinking, O(nnz) time complexity.
      *
      * @param newN New size of sparse vector
-     * @param deleteOutOfBounds Whether to discard non-zero elements that no longer fit in the vector.
      */
-    void reshape(const std::size_t newN, const bool deleteOutOfBounds = true) {
-        if (newN < n_ && deleteOutOfBounds) {
+    void reshape(const std::size_t newN) {
+        if (newN < n_) {
             std::erase_if(map_, [&](const auto item) -> bool {
                 return item.first >= newN;
             });

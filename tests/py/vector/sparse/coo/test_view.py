@@ -6,8 +6,8 @@ from .... import telemetry_tests
 
 def test_CooSparseVectorView_owner_constructor():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float64DType(), 7, [(1, 0), (2, 2), (3, 5)])
-    expected = CooSparseVector(numpy.dtypes.Float64DType(), 3, [(2, 1)])
+    a = CooSparseVector(numpy.dtypes.Float64DType(), 7, [(0, 1), (2, 2), (5, 3)])
+    expected = CooSparseVector(numpy.dtypes.Float64DType(), 3, [(1, 2)])
     # act
     telemetry_tests.start()
     view = CooSparseVectorView(a, 3, 1)
@@ -22,7 +22,7 @@ def test_CooSparseVectorView_owner_constructor():
 
 def test_CooSparseVectorView_get_nonzero():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(1, 0), (2, 2), (3, 5)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(0, 1), (2, 2), (5, 3)])
     view = CooSparseVectorView(a, 3, 1)
     # act
     telemetry_tests.start()
@@ -37,7 +37,7 @@ def test_CooSparseVectorView_get_nonzero():
 
 def test_CooSparseVectorView_get_zero():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(1, 0), (2, 2), (3, 5)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(0, 1), (2, 2), (5, 3)])
     view = CooSparseVectorView(a, 3, 1)
     # act
     telemetry_tests.start()
@@ -50,7 +50,7 @@ def test_CooSparseVectorView_get_zero():
 
 def test_CooSparseVectorView_get_invalid_index():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(1, 0), (2, 2), (3, 5)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(0, 1), (2, 2), (5, 3)])
     view = CooSparseVectorView(a, 3, 1)
     # act / assert
     telemetry_tests.start()
@@ -62,7 +62,7 @@ def test_CooSparseVectorView_get_invalid_index():
 
 def test_CooSparseVectorView_get_invalid_owner_index():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 4, [(1, 0), (2, 2)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 4, [(0, 1), (2, 2)])
     view = CooSparseVectorView(a, 3, 2)
     # act / assert
     telemetry_tests.start()
@@ -74,7 +74,7 @@ def test_CooSparseVectorView_get_invalid_owner_index():
 
 def test_CooSparseVectorView_nnz():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(1, 0), (2, 2), (3, 5)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 7, [(0, 1), (2, 2), (5, 3)])
     view = CooSparseVectorView(a, 3, 1)
     # act
     telemetry_tests.start()
@@ -87,7 +87,7 @@ def test_CooSparseVectorView_nnz():
 
 def test_CooSparseVectorView_indices():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 8, [(1, 0), (2, 2), (3, 4), (4, 7)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 8, [(0, 1), (2, 2), (4, 3), (7, 4)])
     view = CooSparseVectorView(a, 4, 1)
     # act
     telemetry_tests.start()
@@ -106,7 +106,7 @@ def test_CooSparseVectorView_indices():
 
 def test_CooSparseVectorView_values():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Int64DType(), 8, [(1, 0), (2, 2), (3, 4), (4, 7)])
+    a = CooSparseVector(numpy.dtypes.Int64DType(), 8, [(0, 1), (2, 2), (4, 3), (7, 4)])
     view = CooSparseVectorView(a, 4, 1)
     # act
     telemetry_tests.start()
@@ -125,7 +125,7 @@ def test_CooSparseVectorView_values():
 
 def test_CooSparseVectorView_n():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(1, 0), (2, 2), (3, 5)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(0, 1), (2, 2), (5, 3)])
     view = CooSparseVectorView(a, 3, 1)
     # act
     telemetry_tests.start()
@@ -138,7 +138,7 @@ def test_CooSparseVectorView_n():
 
 def test_CooSparseVectorView_offset():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(1, 0), (2, 2), (3, 5)])
+    a = CooSparseVector(numpy.dtypes.Float32DType(), 7, [(0, 1), (2, 2), (5, 3)])
     view = CooSparseVectorView(a, 3, 1)
     # act
     telemetry_tests.start()
@@ -151,7 +151,7 @@ def test_CooSparseVectorView_offset():
 
 def test_CooSparseVectorView_owner():
     # arrange
-    a = CooSparseVector(numpy.dtypes.Complex128DType(), 7, [(1 + 0j, 0), (2 + 3j, 2)])
+    a = CooSparseVector(numpy.dtypes.Complex128DType(), 7, [(0, 1 + 0j), (2, 2 + 3j)])
     view = CooSparseVectorView(a, 3, 1)
     # act
     telemetry_tests.start()

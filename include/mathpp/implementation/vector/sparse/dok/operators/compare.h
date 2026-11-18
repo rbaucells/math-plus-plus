@@ -136,16 +136,15 @@ template<std::ranges::random_access_range R, dok_sparse_vector_like T = std::ran
         }
 
         auto indicesAccessor = storage | std::views::transform([](Storage& c) -> std::size_t {
-            const std::size_t i = std::get<0>(*c.mapIt);
-
-            // doing this here cuz remove one loop of all arguments since this should be the last time we see this c anyway.
-            ++c.mapIt;
-
-            return i;
+            return std::get<0>(*c.mapIt);
         });
 
         if (!compare(indicesAccessor)) {
             return false;
+        }
+
+        for (auto& c : storage) {
+            ++c.mapIt;
         }
     }
 }
