@@ -15,6 +15,7 @@
 #include "vector/dense/like.h"
 #include "vector/sparse/common/like.h"
 #include "vector/sparse/coo/like.h"
+#include "vector/sparse/dok/like.h"
 
 namespace py = pybind11;
 
@@ -205,9 +206,9 @@ EType get_etype(const py::handle obj) {
         return EType::coo_sparse_vector_like;
     }
 
-    // if (py::isinstance<DokSparseVectorLikeBase>(obj)) {
-    //     return EType::dok_sparse_vector_like;
-    // }
+    if (py::isinstance<DokSparseVectorLikeBase>(obj)) {
+        return EType::dok_sparse_vector_like;
+    }
 
     if (py::isinstance<SparseVectorLikeBase>(obj)) {
         return EType::sparse_vector_like;
