@@ -37,7 +37,7 @@ void dok_sparse_vector_bindings(py::module_& m) {
 
             return dispatch_dt(dt, [&]<typename T>() -> Py_DokSparseVector {
                 auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<std::size_t, T> {
-                    return { py::cast<std::size_t>(sequence[i].end()), py::cast<T>(sequence[i].begin()) };
+                    return { py::cast<std::size_t>(sequence[i]()[py::cast(0)]), py::cast<T>(sequence[i][py::cast(1)]) };
                 });
 
                 return Py_DokSparseVector(std::in_place_type<DokSparseVector<T>>, n, wrapper);
@@ -54,7 +54,7 @@ void dok_sparse_vector_bindings(py::module_& m) {
                 return dispatch_dt(sequenceDt, [&]<typename U>() -> Py_DokSparseVector {
                     if constexpr (lossless_convertible<U, T>) {
                         auto wrapper = std::views::iota(0u, size) | std::views::transform([&](const std::size_t i) -> std::tuple<std::size_t, T> {
-                            return { py::cast<std::size_t>(sequence[i].end()), py::cast<T>(sequence[i].begin()) };
+                            return { py::cast<std::size_t>(sequence[i][py::cast(0)]), py::cast<T>(sequence[i][py::cast(1)]) };
                         });
 
                         return Py_DokSparseVector(std::in_place_type<DokSparseVector<T>>, n, wrapper);
