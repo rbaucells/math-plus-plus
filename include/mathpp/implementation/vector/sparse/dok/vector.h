@@ -270,7 +270,7 @@ struct DokSparseVector {
         else {
             DokSparseVector<U> result = DokSparseVector<U>(n());
 
-            for (const auto& [index, value] : result.map()) {
+            for (const auto& [index, value] : map_ ) {
                 if constexpr (isComplex && real<U>) {
                     result.map()[index] = static_cast<U>(std::real(value));
                 }
