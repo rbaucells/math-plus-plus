@@ -17,6 +17,69 @@
 namespace py = pybind11;
 
 void dok_sparse_vector_bindings(py::module_& m) {
+    using Py_DokSparseVectorMapVariant = std::variant<std::flat_map<std::size_t, int8_t>*, std::flat_map<std::size_t, uint8_t>*, std::flat_map<std::size_t, int16_t>*, std::flat_map<std::size_t, uint16_t>*, std::flat_map<std::size_t, int32_t>*, std::flat_map<std::size_t, uint32_t>*, std::flat_map<std::size_t, int64_t>*, std::flat_map<std::size_t, uint64_t>*, std::flat_map<std::size_t, float>*, std::flat_map<std::size_t, double>*, std::flat_map<std::size_t, std::complex<float>>*, std::flat_map<std::size_t, std::complex<double>>*>;
+
+    struct Py_DokSparseVectorMap : Py_DokSparseVectorMapVariant {
+        using Py_DokSparseVectorMapVariant::Py_DokSparseVectorMapVariant;
+    };
+
+    py::class_<Py_DokSparseVectorMap>(m, "DokSparseVectorMapView")
+        .def("__len__", [](Py_DokSparseVectorMap& self) -> std::size_t {
+            return std::visit([](const auto& map) -> std::size_t {
+                return map->size();
+            }, self);
+        })
+        .def("size", [](Py_DokSparseVectorMap& self) -> std::size_t {
+            return std::visit([](const auto& map) -> std::size_t {
+                return map->size();
+            }, self);
+        })
+        .def("__contains__", [](Py_DokSparseVectorMap& self, const std::size_t key) -> bool {
+            return std::visit([key](const auto& map) -> std::size_t {
+                return map->contains(key);
+            }, self);
+        }, py::arg("key"))
+        .def("contains", [](Py_DokSparseVectorMap& self, const std::size_t key) -> bool {
+            return std::visit([key](const auto& map) -> std::size_t {
+                return map->contains(key);
+            }, self);
+        }, py::arg("key"))
+        .def("get", [](Py_DokSparseVectorMap& self, const std::size_t key, const AnyNumber def) -> AnyNumber {
+            // gets, if not there returns def
+            return std::visit([&](const auto& map) -> AnyNumber {
+                if (!map->contains(key)) {
+                    return def;
+                }
+
+                return py::cast(map->at(key));
+            }, self);
+        }, py::arg("key"), py::arg("default") = py::none())
+        .def("__getitem__", [](Py_DokSparseVectorMap& self, const std::size_t key) -> AnyNumber {
+            return std::visit([&](const auto& map) -> AnyNumber {
+                return py::cast(map->at(key));
+            }, self);
+        }, py::arg("key"))
+        .def("__iter__", [](const Py_DokSparseVectorMap& self) -> py::typing::Iterator<std::size_t> {
+            return std::visit([](const auto* map) -> py::typing::Iterator<std::size_t> {
+                return py::make_key_iterator(map->begin(), map->end());
+            }, self);
+        }, py::keep_alive<0, 1>())
+        .def("keys", [](const Py_DokSparseVectorMap& self) -> py::typing::Iterator<std::size_t> {
+            return std::visit([](const auto* map) -> py::typing::Iterator<std::size_t> {
+                return py::make_key_iterator(map->begin(), map->end());
+            }, self);
+        }, py::keep_alive<0, 1>())
+        .def("values", [](const Py_DokSparseVectorMap& self) -> py::typing::Iterator<AnyNumber> {
+            return std::visit([](const auto* map) -> py::typing::Iterator<AnyNumber> {
+                return py::make_value_iterator(map->begin(), map->end());
+            }, self);
+        }, py::keep_alive<0, 1>())
+        .def("items", [](const Py_DokSparseVectorMap& self) -> py::typing::Iterator<std::pair<std::size_t, AnyNumber>> {
+            return std::visit([](const auto* map) -> py::typing::Iterator<std::pair<std::size_t, AnyNumber>> {
+                return py::make_iterator(map->begin(), map->end());
+            }, self);
+        }, py::keep_alive<0, 1>());
+
     py::class_<Py_DokSparseVector, DokSparseVectorLikeBase>(m, "DokSparseVector")
         .def(py::init([](const py::dtype dt) -> Py_DokSparseVector {
             return dispatch_dt(dt, [&]<typename T>() -> Py_DokSparseVector {
@@ -168,5 +231,10 @@ void dok_sparse_vector_bindings(py::module_& m) {
             std::visit([&]<typename T>(DokSparseVector<T>& vec) -> void {
                 vec.reshape(newN);
             }, self);
-        }, py::arg("newN"), "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector");
+        }, py::arg("newN"), "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector")
+        .def("map", [](Py_DokSparseVector& self) -> Py_DokSparseVectorMap {
+            return std::visit([&]<typename T>(DokSparseVector<T>& vec) -> Py_DokSparseVectorMap {
+                return Py_DokSparseVectorMap(std::in_place_type<std::flat_map<std::size_t, T>*>, &vec.map());
+            }, self);
+        }, py::keep_alive<0, 1>());
 }

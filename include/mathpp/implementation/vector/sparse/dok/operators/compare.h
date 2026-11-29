@@ -128,14 +128,15 @@ template<std::ranges::random_access_range R, dok_sparse_vector_like T = std::ran
         }
 
         auto valuesAccessor = storage | std::views::transform([](const Storage& c) -> T::ValueType {
-            return std::get<1>(*c.mapIt);
+            auto deref = *c.mapIt;
+            return std::get<1>(deref);
         });
 
         if (!compare(precision, valuesAccessor)) {
             return false;
         }
 
-        auto indicesAccessor = storage | std::views::transform([](Storage& c) -> std::size_t {
+        auto indicesAccessor = storage | std::views::transform([](const Storage& c) -> std::size_t {
             return std::get<0>(*c.mapIt);
         });
 
