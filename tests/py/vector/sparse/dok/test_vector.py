@@ -44,7 +44,7 @@ def test_DokSparseVector_initializer_list_constructor():
     telemetry_tests.end()
     # assert
     assert compare(a, expected)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(move_constructs=1))
 
 
 def test_DokSparseVector_range_constructor():
@@ -60,7 +60,7 @@ def test_DokSparseVector_range_constructor():
     telemetry_tests.end()
     # assert
     assert compare(a, expected)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(move_constructs=1))
 
 
 def test_DokSparseVector_copy_constructor_from_same_type():
@@ -76,7 +76,7 @@ def test_DokSparseVector_copy_constructor_from_same_type():
     assert b.dtype() == numpy.dtypes.Float32DType()
     assert not b.is_complex()
     assert compare(b, expected)
-    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, move_constructs=1))
 
 
 def test_DokSparseVector_copy_constructor_from_diff_type():
@@ -92,7 +92,7 @@ def test_DokSparseVector_copy_constructor_from_diff_type():
     assert b.dtype() == numpy.dtypes.Complex128DType()
     assert b.is_complex()
     assert compare(b, expected)
-    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, move_constructs=1))
 
 
 def test_DokSparseVector_copy_constructor_from_like():
@@ -109,7 +109,7 @@ def test_DokSparseVector_copy_constructor_from_like():
     assert b.n() == 6
     assert b.nnz() == 2
     assert compare(b, expected_vector)
-    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=1))
+    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, move_constructs=1))
 
 
 def test_DokSparseVector_move_constructor():
@@ -143,7 +143,7 @@ def test_DokSparseVector_as_type():
     assert result1.nnz() == 2
     assert result1.dtype() == numpy.dtypes.Float64DType()
     assert compare(result1, expected)
-    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, allocations=1, move_constructs=2))
+    telemetry_tests.asserts(TelemetryStats(copy_constructs=1, move_constructs=2))
 
     # arrange
     a = DokSparseVector(numpy.dtypes.Int32DType(), 6, [(1, 2), (3, 4)])
@@ -157,7 +157,7 @@ def test_DokSparseVector_as_type():
     assert result2.nnz() == 2
     assert result2.dtype() == numpy.dtypes.Int16DType()
     assert compare(result2, expectedA)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
+    telemetry_tests.asserts(TelemetryStats(move_constructs=2))
 
     # arrange
     c = DokSparseVector(numpy.dtypes.Complex128DType(), 6, [(1, 2.4 - 1j), (3, -5)])
@@ -171,7 +171,7 @@ def test_DokSparseVector_as_type():
     assert result3.nnz() == 2
     assert result3.dtype() == numpy.dtypes.Float32DType()
     assert compare(result3, epectedC)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
+    telemetry_tests.asserts(TelemetryStats(move_constructs=2))
 
     # arrange
     d = DokSparseVector(numpy.dtypes.Complex128DType(), 6, [(1, 2.4 - 1j), (3, -5 + 25j)])
@@ -185,7 +185,7 @@ def test_DokSparseVector_as_type():
     assert result4.nnz() == 2
     assert result4.dtype() == numpy.dtypes.Complex64DType()
     assert compare(result4, expectedD)
-    telemetry_tests.asserts(TelemetryStats(allocations=1, move_constructs=2))
+    telemetry_tests.asserts(TelemetryStats(move_constructs=2))
 
 
 def test_DokSparseVector_get():
@@ -255,7 +255,7 @@ def test_DokSparseVector_set():
     assert values[0] == 2
     assert values[1] == 67
     assert values[2] == 4
-    telemetry_tests.asserts(TelemetryStats(allocations=2, deallocations=2))
+    telemetry_tests.asserts(TelemetryStats())
 
     # arrange
     c = DokSparseVector(numpy.dtypes.Float32DType(), 5, [(0, 1), (1, 2), (3, 4)])
@@ -272,7 +272,7 @@ def test_DokSparseVector_set():
     assert indices[1] == 3
     assert values[0] == 1
     assert values[1] == 4
-    telemetry_tests.asserts(TelemetryStats(allocations=2, deallocations=2))
+    telemetry_tests.asserts(TelemetryStats())
 
     # arrange
     d = DokSparseVector(numpy.dtypes.Float32DType(), 5, [(1, 2), (3, 4)])
@@ -310,7 +310,7 @@ def test_DokSparseVector_reshape():
     telemetry_tests.end()
     # assert
     assert compare(a, expected1)
-    telemetry_tests.asserts(TelemetryStats(allocations=2, deallocations=2))
+    telemetry_tests.asserts(TelemetryStats())
     # arrange
     c = DokSparseVector(numpy.dtypes.Float32DType(), 5, [(0, 1), (2, 2), (3, 4)])
     expected3 = DokSparseVector(numpy.dtypes.Float32DType(), 7, [(0, 1), (2, 2), (3, 4)])

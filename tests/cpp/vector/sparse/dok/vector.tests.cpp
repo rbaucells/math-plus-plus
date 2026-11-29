@@ -51,7 +51,7 @@ TEST(dok_sparse_vector_initializer_list_constructor, given_n_and_initializer_lis
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), a, expected));
-    TelemetryTests::asserts({.allocations = 1});
+    TelemetryTests::asserts({});
 }
 #pragma endregion
 #pragma region range_constructor
@@ -68,7 +68,7 @@ TEST(dok_sparse_vector_range_constructor, given_n_and_range_should_construct) {
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001), a, expected));
-    TelemetryTests::asserts({.allocations = 1});
+    TelemetryTests::asserts({});
 }
 #pragma endregion
 #pragma region copy_constructor_from_same_type
@@ -81,7 +81,7 @@ TEST(dok_sparse_vector_copy_constructor_from_same_type, given_dok_sparse_vector_
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expected));
-    TelemetryTests::asserts({.copy_constructs = 1, .allocations = 1});
+    TelemetryTests::asserts({.copy_constructs = 1, });
 }
 #pragma endregion
 #pragma region copy_constructor_from_diff_type
@@ -94,7 +94,7 @@ TEST(dok_sparse_vector_copy_constructor_from_diff_type, given_dok_sparse_vector_
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001), b, expected));
-    TelemetryTests::asserts({.copy_constructs = 1, .allocations = 1});
+    TelemetryTests::asserts({.copy_constructs = 1, });
 }
 #pragma endregion
 #pragma region copy_constructor_from_like
@@ -110,7 +110,7 @@ TEST(dok_sparse_vector_copy_constructor_from_like, given_dok_sparse_vector_like_
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expectedVector));
-    TelemetryTests::asserts({.copy_constructs = 1, .allocations = 1});
+    TelemetryTests::asserts({.copy_constructs = 1, });
 }
 #pragma endregion
 #pragma region move_constructor
@@ -140,7 +140,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expected));
-    TelemetryTests::asserts({.copy_assigns = 1, .allocations = 1, .deallocations = 1});
+    TelemetryTests::asserts({.copy_assigns = 1});
 }
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse_vector_of_diff_nnz_should_copy_assign) {
@@ -153,7 +153,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_dok_sparse
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expected));
-    TelemetryTests::asserts({.copy_assigns = 1, .allocations = 1, .deallocations = 1});
+    TelemetryTests::asserts({.copy_assigns = 1});
 }
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_same_type, given_self_should_do_nothing) {
@@ -184,7 +184,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expected));
-    TelemetryTests::asserts({.copy_assigns = 1, .allocations = 1, .deallocations = 1});
+    TelemetryTests::asserts({.copy_assigns = 1});
 }
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse_vector_of_diff_nnz_should_copy_assign) {
@@ -197,7 +197,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_diff_type, given_dok_sparse
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expected));
-    TelemetryTests::asserts({.copy_assigns = 1, .allocations = 1, .deallocations = 1});
+    TelemetryTests::asserts({.copy_assigns = 1});
 }
 #pragma endregion
 #pragma region copy_assignment_operator_from_like
@@ -212,7 +212,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vect
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expectedVector));
-    TelemetryTests::asserts({.copy_assigns = 1, .allocations = 1, .deallocations = 1});
+    TelemetryTests::asserts({.copy_assigns = 1});
 }
 
 TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vector_like_of_diff_nnz_should_copy_assign) {
@@ -226,7 +226,7 @@ TEST(dok_sparse_vector_copy_assignment_operator_from_like, given_dok_sparse_vect
     TelemetryTests::end();
     // assert
     ASSERT_TRUE(compare(Precision(0.001f), b, expectedVector));
-    TelemetryTests::asserts({.copy_assigns = 1, .allocations = 1, .deallocations = 1});
+    TelemetryTests::asserts({.copy_assigns = 1});
 }
 #pragma endregion
 #pragma region move_assignment_operator
@@ -243,7 +243,7 @@ TEST(dok_sparse_vector_move_assignment_operator, given_dok_sparse_vector_should_
     ASSERT_TRUE(compare(a.n(), 0));
     ASSERT_TRUE(compare(a.nnz(), 0));
     ASSERT_TRUE(compare(Precision(0.001f), b, expected));
-    TelemetryTests::asserts({.move_assigns = 1, .deallocations = 1});
+    TelemetryTests::asserts({.move_assigns = 1});
 }
 
 TEST(dok_sparse_vector_move_assignment_operator, given_self_should_do_nothing) {
@@ -312,7 +312,7 @@ TEST(dok_sparse_vector_set, given_index_to_zero_should_set_value) {
     ASSERT_TRUE(compare(map.at(0), 1));
     ASSERT_TRUE(compare(map.at(2), 2));
     ASSERT_TRUE(compare(map.at(3), 67));
-    TelemetryTests::asserts({.allocations = 1});
+    TelemetryTests::asserts({});
 }
 
 TEST(dok_sparse_vector_set, given_index_to_nonzero_should_insert_value) {
@@ -329,7 +329,7 @@ TEST(dok_sparse_vector_set, given_index_to_nonzero_should_insert_value) {
     ASSERT_TRUE(compare(map.at(1), 2));
     ASSERT_TRUE(compare(map.at(2), 67));
     ASSERT_TRUE(compare(map.at(3), 4));
-    TelemetryTests::asserts({.allocations = 1});
+    TelemetryTests::asserts({});
 }
 
 TEST(dok_sparse_vector_set, given_index_to_nonzero_and_zero_value_should_remove_value) {
@@ -345,7 +345,7 @@ TEST(dok_sparse_vector_set, given_index_to_nonzero_and_zero_value_should_remove_
     const auto& map = a.map();
     ASSERT_TRUE(compare(map.at(0), 1));
     ASSERT_TRUE(compare(map.at(3), 4));
-    TelemetryTests::asserts({.deallocations = 1});
+    TelemetryTests::asserts({});
 }
 
 TEST(dok_sparse_vector_set, given_index_to_zero_and_zero_value_should_do_nothing) {

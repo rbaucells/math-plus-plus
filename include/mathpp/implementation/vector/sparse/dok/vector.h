@@ -61,8 +61,6 @@ struct DokSparseVector {
             const auto index = std::get<0>(nonZeroElement);
             map_[index] = std::get<1>(nonZeroElement);
         }
-
-        Telemetry::emit_allocation();
     }
 
     /**
@@ -80,8 +78,6 @@ struct DokSparseVector {
             const auto index = std::get<0>(nonZeroElement);
             map_[index] = std::get<1>(nonZeroElement);
         }
-
-        Telemetry::emit_allocation();
     }
 
     /**
@@ -93,7 +89,6 @@ struct DokSparseVector {
      * @param other Same type DokSparseVector to copy from.
      */
     DokSparseVector(const DokSparseVector<T>& other) : n_(other.n_), map_(other.map_) {
-        Telemetry::emit_allocation();
         Telemetry::emit_copy_construct();
     }
 
@@ -112,7 +107,6 @@ struct DokSparseVector {
             map_[key] = value;
         }
 
-        Telemetry::emit_allocation();
         Telemetry::emit_copy_construct();
     }
 
@@ -131,7 +125,6 @@ struct DokSparseVector {
             map_[key] = value;
         }
 
-        Telemetry::emit_allocation();
         Telemetry::emit_copy_construct();
     }
 
@@ -165,8 +158,6 @@ struct DokSparseVector {
             map_ = other.map_;
             n_ = other.n_;
 
-            Telemetry::emit_deallocation();
-            Telemetry::emit_allocation();
             Telemetry::emit_copy_assign();
         }
 
@@ -187,12 +178,10 @@ struct DokSparseVector {
     template<scalar U> requires lossless_convertible<U, T>
     DokSparseVector<T>& operator=(const DokSparseVector<U>& other) {
         map_.clear();
-        Telemetry::emit_deallocation();
 
         for (auto [index, value] : other.map()) {
             map_[index] = value;
         }
-        Telemetry::emit_allocation();
 
         n_ = other.n();
 
@@ -215,12 +204,10 @@ struct DokSparseVector {
     template<dok_sparse_vector_like U> requires lossless_convertible<typename U::ValueType, T>
     DokSparseVector<T>& operator=(const U& other) {
         map_.clear();
-        Telemetry::emit_deallocation();
 
         for (auto [index, value] : other.map()) {
             map_[index] = value;
         }
-        Telemetry::emit_allocation();
 
         n_ = other.n();
 
@@ -242,7 +229,6 @@ struct DokSparseVector {
     DokSparseVector<T>& operator=(DokSparseVector<T>&& other) noexcept {
         if (this != &other) {
             map_ = std::move(other.map_);
-            Telemetry::emit_deallocation();
 
             n_ = other.n_;
             other.n_ = 0;
@@ -333,12 +319,10 @@ struct DokSparseVector {
 
         if (compare(v, 0)) {
             if (map_.erase(i) != 0) {
-                Telemetry::emit_deallocation();
             }
         }
         else {
             map_[i] = v;
-            Telemetry::emit_allocation();
         }
     }
 

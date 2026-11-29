@@ -17,6 +17,7 @@ C++ templated linear algebra math library that aims to be simple and performant.
  - Concepts instead of virtual inheritance for performance and ease of use.
  - Custom lldb debugger for all types.
  - Telemetry.
+   - For every type but DokSparseVector because it was too difficult.
  - Python bindings (wip)
  - GitHub actions for unit testing and pr code coverage.
  - Operator overloading.
