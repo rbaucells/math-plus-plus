@@ -43,14 +43,16 @@ struct DokSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
     };
 
     template<bool IsConst>
-    struct MapView {
+    struct MapView : std::ranges::view_interface<MapView<IsConst>>{
         MapView(py::object map) : map_(std::move(map)) {}
 
         [[nodiscard]] auto begin() const {
+            // iter over items
             return items().begin();
         }
 
         [[nodiscard]] auto end() const {
+            // iter over items
             return std::ranges::sentinel_t<decltype(items())>();
         }
 
@@ -63,6 +65,7 @@ struct DokSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
         }
 
         [[nodiscard]] ElementProxy at(std::size_t i) requires (!IsConst) {
+            // throws key::error if its not there. non-const version
             if (!contains(i)) {
                 throw py::key_error(std::format("Could not find key {} in map", i));
             }
@@ -71,6 +74,7 @@ struct DokSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
         }
 
         [[nodiscard]] T at(std::size_t i) const {
+            // throws key::error if its not there. const version
             if (!contains(i)) {
                 throw py::key_error(std::format("Could not find key {} in map", i));
             }
@@ -79,11 +83,12 @@ struct DokSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
         }
 
         [[nodiscard]] ElementProxy operator[](std::size_t i) requires (!IsConst) {
+            // never throws
             return ElementProxy(map_, i);
         }
 
-    private:
         [[nodiscard]] auto items() const {
+            // iter items. either wrappers or fr fr
             return std::ranges::subrange(py::iter(map_), py::iterator::sentinel()) | std::views::transform([map = py::handle(map_)](py::handle item) {
                 const std::size_t key = py::cast<std::size_t>(item.attr("first")());
 
@@ -96,6 +101,28 @@ struct DokSparseVectorLikePyWrapper : SparseVectorLikePyWrapper<T> {
             });
         }
 
+        [[nodiscard]] auto keys() const {
+            // iter items. either wrappers or fr fr
+            return std::ranges::subrange(py::iter(map_), py::iterator::sentinel()) | std::views::transform([map = py::handle(map_)](py::handle item) -> std::size_t {
+                return py::cast<std::size_t>(item.attr("first")());
+            });
+        }
+
+        [[nodiscard]] auto values() const {
+            // iter items. either wrappers or fr fr
+            return std::ranges::subrange(py::iter(map_), py::iterator::sentinel()) | std::views::transform([map = py::handle(map_)](py::handle item) {
+                const std::size_t key = py::cast<std::size_t>(item.attr("first")());
+
+                if constexpr (IsConst) {
+                    return py::cast<T>(item.attr("second")());
+                }
+                else {
+                    return ElementProxy{map, key};
+                }
+            });
+        }
+
+    private:
         py::object map_;
     };
 

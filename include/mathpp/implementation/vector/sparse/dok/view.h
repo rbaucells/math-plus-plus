@@ -9,6 +9,8 @@
 #include <cstddef>
 #include <ranges>
 
+#include "view.h"
+
 template<scalar T>
 struct DokSparseVectorView {
     using ValueType = T;
@@ -95,6 +97,22 @@ struct DokSparseVectorView {
 
         auto end() const {
             return std::ranges::end(transformView_);
+        }
+
+        auto keys() const {
+            return transformView_ | std::views::transform([](const std::pair<std::size_t, T>& pair) -> std::size_t {
+                return pair.first;
+            });
+        }
+
+        auto values() const {
+            return transformView_ | std::views::transform([](const std::pair<std::size_t, T>& pair) -> T {
+                return pair.second;
+            });
+        }
+
+        auto items() const {
+            return transformView_;
         }
 
         /**
