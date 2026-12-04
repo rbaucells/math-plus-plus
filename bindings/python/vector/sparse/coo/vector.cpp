@@ -17,8 +17,9 @@
 namespace py = pybind11;
 
 void coo_sparse_vector_bindings(py::module_& m) {
-    py::class_<Py_CooSparseVector, CooSparseVectorLikeBase>(m, "CooSparseVector")
-        .def(py::init([](const py::dtype dt) -> Py_CooSparseVector {
+    py::class_<Py_CooSparseVector, CooSparseVectorLikeBase> coo_sparse_vector_like_base_py(m, "CooSparseVector");
+
+    coo_sparse_vector_like_base_py.def(py::init([](const py::dtype dt) -> Py_CooSparseVector {
             return dispatch_dt(dt, [&]<typename T>() -> Py_CooSparseVector {
                 return Py_CooSparseVector(std::in_place_type<CooSparseVector<T>>);
             });
@@ -159,7 +160,7 @@ void coo_sparse_vector_bindings(py::module_& m) {
             const py::dtype dt = get_dtype(v);
 
             dispatch_dt(dt, [&]<typename T>() -> void {
-                return std::visit([&]<typename U>(CooSparseVector<U>& vec) -> void {
+                std::visit([&]<typename U>(CooSparseVector<U>& vec) -> void {
                     if constexpr (std::is_convertible_v<T, U>) {
                         vec.set(i, py::cast<U>(v));
                     }
@@ -175,27 +176,13 @@ void coo_sparse_vector_bindings(py::module_& m) {
             }, self);
         }, py::arg("newN"), "Reshapes the vector to be of size 'newN'. Discards elements that dont fit in vector")
         .def("indices", [](Py_CooSparseVector& self) -> py::array_t<std::size_t> {
-            return std::visit([]<typename T>(CooSparseVector<T>& v) -> py::array_t<std::size_t> {
-                size_t total_elements = v.nnz();
-
-                py::capsule base(v.rawIndices(), [](void* /* p */) {});
-
-                std::vector<size_t> shape = { total_elements };
-                std::vector<size_t> strides = { sizeof(std::size_t) };
-
-                return py::array_t<std::size_t>(shape, strides, v.rawIndices(), base);
+            return std::visit([&]<typename T>(CooSparseVector<T>& v) -> py::array_t<std::size_t> {
+                return py::array_t<std::size_t>(v.nnz(), v.rawIndices(), py::cast(self));
             }, self);
         }, "Returns a ndarray to represent 'indices' pointer inside the CooSparseVector")
         .def("values", [](Py_CooSparseVector& self) -> py::array {
-            return std::visit([]<typename T>(CooSparseVector<T>& v) -> py::array {
-                size_t total_elements = v.nnz();
-
-                py::capsule base(v.rawValues(), [](void* /* p */) {});
-
-                std::vector<size_t> shape = { total_elements };
-                std::vector<size_t> strides = { sizeof(T) };
-
-                return py::array_t<T>(shape, strides, v.rawValues(), base);
+            return std::visit([&]<typename T>(CooSparseVector<T>& v) -> py::array {
+                return py::array_t<T>(v.nnz(), v.rawValues(), py::cast(self));
             }, self);
         }, "Returns a ndarray to represent 'values' pointer inside the CooSparseVector");
 }

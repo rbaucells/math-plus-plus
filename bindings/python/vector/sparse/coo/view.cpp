@@ -18,64 +18,9 @@
 DEFINE_CLEAN_OBJECT_CASTER(PyCooSparseVector, "CooSparseVector")
 
 void coo_sparse_vector_view_bindings(py::module_& m) {
-    using Py_CooSparseVectorViewIndicesVariant = std::variant<decltype(std::declval<const CooSparseVectorView<int8_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint8_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int16_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint16_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int32_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint32_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int64_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint64_t>>().indices()), decltype(std::declval<const CooSparseVectorView<float>>().indices()), decltype(std::declval<const CooSparseVectorView<double>>().indices()), decltype(std::declval<const CooSparseVectorView<std::complex<float>>>().indices()), decltype(std::declval<const CooSparseVectorView<std::complex<double>>>().indices())>;
+    py::class_<Py_CooSparseVectorView, CooSparseVectorLikeBase> coo_sparse_vector_like_view_base_py(m, "CooSparseVectorView");
 
-    struct Py_CooSparseVectorViewIndices : Py_CooSparseVectorViewIndicesVariant {
-        using Py_CooSparseVectorViewIndicesVariant::Py_CooSparseVectorViewIndicesVariant;
-    };
-
-    py::class_<Py_CooSparseVectorViewIndices>(m, "CooSparseVectorViewIndicesView")
-        .def("__iter__", [](Py_CooSparseVectorViewIndices& self) {
-            return std::visit([](const auto& indices) {
-                return py::make_iterator(indices.begin(), indices.end());
-            }, self);
-        }, py::keep_alive<0, 1>())
-        .def("__len__", [](Py_CooSparseVectorViewIndices& self) -> std::size_t {
-            return std::visit([](const auto& indices) -> std::size_t {
-                return indices.size();
-            }, self);
-        })
-        .def("size", [](Py_CooSparseVectorViewIndices& self) -> std::size_t {
-            return std::visit([](const auto& indices) -> std::size_t {
-                return indices.size();
-            }, self);
-        })
-        .def("__getitem__", [](Py_CooSparseVectorViewIndices& self, const std::size_t i) -> std::size_t {
-            return std::visit([i](const auto& indices) -> std::size_t {
-                return indices[i];
-            }, self);
-        }, py::arg("i"))
-        .def("__setitem__", [](Py_CooSparseVectorViewIndices& self, const std::size_t i, const std::size_t v) {
-            throw py::type_error("Cannot set on dense vector view indices");
-        }, py::arg("i"), py::arg("v"));
-
-    using Py_CooSparseVectorViewValuesVariant = std::variant<decltype(std::declval<const CooSparseVectorView<int8_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint8_t>>().values()), decltype(std::declval<const CooSparseVectorView<int16_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint16_t>>().values()), decltype(std::declval<const CooSparseVectorView<int32_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint32_t>>().values()), decltype(std::declval<const CooSparseVectorView<int64_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint64_t>>().values()), decltype(std::declval<const CooSparseVectorView<float>>().values()), decltype(std::declval<const CooSparseVectorView<double>>().values()), decltype(std::declval<const CooSparseVectorView<std::complex<float>>>().values()), decltype(std::declval<const CooSparseVectorView<std::complex<double>>>().values())>;
-
-    struct Py_CooSparseVectorViewValues : Py_CooSparseVectorViewValuesVariant {
-        using Py_CooSparseVectorViewValuesVariant::Py_CooSparseVectorViewValuesVariant;
-    };
-
-    py::class_<Py_CooSparseVectorViewValues>(m, "CooSparseVectorViewValuesView")
-        .def("__iter__", [](Py_CooSparseVectorViewValues& self) {
-            return std::visit([](const auto& values) {
-                return py::object(py::make_iterator(values.begin(), values.end()));
-            }, self);
-        }, py::keep_alive<0, 1>())
-        .def("__len__", [](Py_CooSparseVectorViewValues& self) -> std::size_t {
-            return std::visit([](const auto& values) -> std::size_t {
-                return values.size();
-            }, self);
-        })
-        .def("__getitem__", [](Py_CooSparseVectorViewValues& self, const std::size_t i) -> AnyNumber {
-            return std::visit([i](const auto& values) -> AnyNumber {
-                return py::cast(values[i]);
-            }, self);
-        }, py::arg("i"))
-        .def("__setitem__", [](Py_CooSparseVectorViewValues& self, const std::size_t i, const AnyNumber v) {
-            throw py::type_error("Cannot set on dense vector view values");
-        }, py::arg("i"), py::arg("v"));
-
-    py::class_<Py_CooSparseVectorView, CooSparseVectorLikeBase>(m, "CooSparseVectorView")
+    coo_sparse_vector_like_view_base_py
         .def(py::init([](const PyCooSparseVector& owner, const std::size_t n, const std::size_t offset) -> Py_CooSparseVectorView {
             return std::visit([&]<typename T>(const CooSparseVector<T>& vec) -> Py_CooSparseVectorView {
                 return Py_CooSparseVectorView(owner, std::in_place_type<std::shared_ptr<const CooSparseVectorView<T>>>, std::make_shared<CooSparseVectorView<T>>(vec, n, offset));
@@ -114,17 +59,112 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
         .def("set", [](Py_CooSparseVectorView&, const std::size_t, AnyNumber) -> void {
             throw py::type_error("Cannot set on dense vector view");
         }, py::arg("i"), py::arg("v"), "Sets the view's element at index 'i' to 'v'")
+        .def("owner", [](Py_CooSparseVectorView& self) -> PyCooSparseVector {
+            return self.owner;
+        });
+
+    using Py_CooSparseVectorViewIndicesVariant = std::variant<decltype(std::declval<const CooSparseVectorView<int8_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint8_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int16_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint16_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int32_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint32_t>>().indices()), decltype(std::declval<const CooSparseVectorView<int64_t>>().indices()), decltype(std::declval<const CooSparseVectorView<uint64_t>>().indices()), decltype(std::declval<const CooSparseVectorView<float>>().indices()), decltype(std::declval<const CooSparseVectorView<double>>().indices()), decltype(std::declval<const CooSparseVectorView<std::complex<float>>>().indices()), decltype(std::declval<const CooSparseVectorView<std::complex<double>>>().indices())>;
+
+    struct Py_CooSparseVectorViewIndices : Py_CooSparseVectorViewIndicesVariant {
+        using Py_CooSparseVectorViewIndicesVariant::Py_CooSparseVectorViewIndicesVariant;
+    };
+
+    py::class_<Py_CooSparseVectorViewIndices>(coo_sparse_vector_like_view_base_py, "IndicesContainer")
+        .def("__iter__", [](Py_CooSparseVectorViewIndices& self) -> py::typing::Iterator<std::size_t> {
+            return std::visit([](auto& container) -> py::typing::Iterator<std::size_t> {
+                return py::make_iterator(container.begin(), container.end());
+            }, self);
+        })
+        .def("__len__", [](Py_CooSparseVectorViewIndices& self) -> std::size_t {
+            return std::visit([](const auto& container) -> std::size_t {
+                return container.size();
+            }, self);
+        })
+        .def("size", [](Py_CooSparseVectorViewIndices& self) -> std::size_t {
+            return std::visit([](const auto& container) -> std::size_t {
+                return container.size();
+            }, self);
+        })
+        .def("__getitem__", [](Py_CooSparseVectorViewIndices& self, const std::size_t i) -> std::size_t {
+            return std::visit([i](const auto& container) -> std::size_t {
+                return container[i];
+            }, self);
+        }, py::arg("i"))
+        .def("__setitem__", [](Py_CooSparseVectorViewIndices&, const std::size_t, const std::size_t) -> void {
+            throw py::type_error("Cannot edit owner indices through view");
+        }, py::arg("i"), py::arg("v"))
+        .def("__bool__", [](Py_CooSparseVectorViewIndices& self) -> bool {
+            return std::visit([](const auto& container) -> bool {
+                return container.empty();
+            }, self);
+        })
+        .def("empty", [](Py_CooSparseVectorViewIndices& self) -> bool {
+            return std::visit([](const auto& container) -> bool {
+                return container.empty();
+            }, self);
+        })
+        .def("__reversed__", [](Py_CooSparseVectorViewIndices& self) -> py::typing::Iterator<std::size_t> {
+            return std::visit([](auto& container) -> py::typing::Iterator<std::size_t> {
+                return py::make_iterator(std::make_reverse_iterator(container.end()), std::make_reverse_iterator(container.begin()));
+            }, self);
+        });
+    
+    using Py_CooSparseVectorViewValuesVariant = std::variant<decltype(std::declval<const CooSparseVectorView<int8_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint8_t>>().values()), decltype(std::declval<const CooSparseVectorView<int16_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint16_t>>().values()), decltype(std::declval<const CooSparseVectorView<int32_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint32_t>>().values()), decltype(std::declval<const CooSparseVectorView<int64_t>>().values()), decltype(std::declval<const CooSparseVectorView<uint64_t>>().values()), decltype(std::declval<const CooSparseVectorView<float>>().values()), decltype(std::declval<const CooSparseVectorView<double>>().values()), decltype(std::declval<const CooSparseVectorView<std::complex<float>>>().values()), decltype(std::declval<const CooSparseVectorView<std::complex<double>>>().values())>;
+
+    struct Py_CooSparseVectorViewValues : Py_CooSparseVectorViewValuesVariant {
+        using Py_CooSparseVectorViewValuesVariant::Py_CooSparseVectorViewValuesVariant;
+    };
+
+    py::class_<Py_CooSparseVectorViewValues>(coo_sparse_vector_like_view_base_py, "ValuesContainer")
+        .def("__iter__", [](Py_CooSparseVectorViewValues& self) -> py::typing::Iterator<AnyNumber> {
+            return std::visit([](auto& container) -> py::typing::Iterator<AnyNumber> {
+                return py::make_iterator(container.begin(), container.end());
+            }, self);
+        })
+        .def("__len__", [](Py_CooSparseVectorViewValues& self) -> std::size_t {
+            return std::visit([](const auto& container) -> std::size_t {
+                return container.size();
+            }, self);
+        })
+        .def("size", [](Py_CooSparseVectorViewValues& self) -> std::size_t {
+            return std::visit([](const auto& container) -> std::size_t {
+                return container.size();
+            }, self);
+        })
+        .def("__getitem__", [](Py_CooSparseVectorViewValues& self, const std::size_t i) -> AnyNumber {
+            return std::visit([i](const auto& container) -> AnyNumber {
+                return py::cast(container[i]);
+            }, self);
+        }, py::arg("i"))
+        .def("__setitem__", [](Py_CooSparseVectorViewValues&, const std::size_t, const std::size_t) -> void {
+            throw py::type_error("Cannot edit owner values through view");
+        }, py::arg("i"), py::arg("v"))
+        .def("__bool__", [](Py_CooSparseVectorViewValues& self) -> bool {
+            return std::visit([](const auto& container) -> bool {
+                return container.empty();
+            }, self);
+        })
+        .def("empty", [](Py_CooSparseVectorViewValues& self) -> bool {
+            return std::visit([](const auto& container) -> bool {
+                return container.empty();
+            }, self);
+        })
+        .def("__reversed__", [](Py_CooSparseVectorViewValues& self) -> py::typing::Iterator<AnyNumber> {
+            return std::visit([](auto& container) -> py::typing::Iterator<AnyNumber> {
+                return py::make_iterator(std::make_reverse_iterator(container.end()), std::make_reverse_iterator(container.begin()));
+            }, self);
+        });
+
+
+    coo_sparse_vector_like_view_base_py
         .def("indices", [](Py_CooSparseVectorView& self) -> Py_CooSparseVectorViewIndices {
-            return std::visit([]<typename T>(const std::shared_ptr<const CooSparseVectorView<T>>& v) -> Py_CooSparseVectorViewIndices{
+            return std::visit([]<typename T>(const std::shared_ptr<const CooSparseVectorView<T>>& v) -> Py_CooSparseVectorViewIndices {
                 return Py_CooSparseVectorViewIndices(std::in_place_type<decltype(std::declval<const std::shared_ptr<const CooSparseVectorView<T>>&>()->indices())>, v->indices());
             }, self);
-        }, py::return_value_policy::move, py::keep_alive<0, 1>())
+        }, py::keep_alive<0, 1>())
         .def("values", [](Py_CooSparseVectorView& self) -> Py_CooSparseVectorViewValues {
             return std::visit([]<typename T>(const std::shared_ptr<const CooSparseVectorView<T>>& v) -> Py_CooSparseVectorViewValues {
                 return Py_CooSparseVectorViewValues(std::in_place_type<decltype(std::declval<const std::shared_ptr<const CooSparseVectorView<T>>&>()->values())>, v->values());
             }, self);
-        }, py::return_value_policy::move, py::keep_alive<0, 1>())
-        .def("owner", [](Py_CooSparseVectorView& self) {
-            return self.owner;
-        }, py::return_value_policy::reference);
+        }, py::keep_alive<0, 1>());
 }
