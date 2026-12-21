@@ -18,9 +18,9 @@
 DEFINE_CLEAN_OBJECT_CASTER(PyCooSparseVector, "CooSparseVector")
 
 void coo_sparse_vector_view_bindings(py::module_& m) {
-    py::class_<Py_CooSparseVectorView, CooSparseVectorLikeBase> coo_sparse_vector_like_view_base_py(m, "CooSparseVectorView");
+    py::class_<Py_CooSparseVectorView, CooSparseVectorLikeBase> coo_sparse_vector_view_base_py(m, "CooSparseVectorView");
 
-    coo_sparse_vector_like_view_base_py
+    coo_sparse_vector_view_base_py
         .def(py::init([](const PyCooSparseVector& owner, const std::size_t n, const std::size_t offset) -> Py_CooSparseVectorView {
             return std::visit([&]<typename T>(const CooSparseVector<T>& vec) -> Py_CooSparseVectorView {
                 return Py_CooSparseVectorView(owner, std::in_place_type<std::shared_ptr<const CooSparseVectorView<T>>>, std::make_shared<CooSparseVectorView<T>>(vec, n, offset));
@@ -69,7 +69,7 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
         using Py_CooSparseVectorViewIndicesVariant::Py_CooSparseVectorViewIndicesVariant;
     };
 
-    py::class_<Py_CooSparseVectorViewIndices>(coo_sparse_vector_like_view_base_py, "IndicesContainer")
+    py::class_<Py_CooSparseVectorViewIndices>(coo_sparse_vector_view_base_py, "IndicesContainer")
         .def("__iter__", [](Py_CooSparseVectorViewIndices& self) -> py::typing::Iterator<std::size_t> {
             return std::visit([](auto& container) -> py::typing::Iterator<std::size_t> {
                 return py::make_iterator(container.begin(), container.end());
@@ -115,7 +115,7 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
         using Py_CooSparseVectorViewValuesVariant::Py_CooSparseVectorViewValuesVariant;
     };
 
-    py::class_<Py_CooSparseVectorViewValues>(coo_sparse_vector_like_view_base_py, "ValuesContainer")
+    py::class_<Py_CooSparseVectorViewValues>(coo_sparse_vector_view_base_py, "ValuesContainer")
         .def("__iter__", [](Py_CooSparseVectorViewValues& self) -> py::typing::Iterator<AnyNumber> {
             return std::visit([](auto& container) -> py::typing::Iterator<AnyNumber> {
                 return py::make_iterator(container.begin(), container.end());
@@ -156,7 +156,7 @@ void coo_sparse_vector_view_bindings(py::module_& m) {
         });
 
 
-    coo_sparse_vector_like_view_base_py
+    coo_sparse_vector_view_base_py
         .def("indices", [](Py_CooSparseVectorView& self) -> Py_CooSparseVectorViewIndices {
             return std::visit([]<typename T>(const std::shared_ptr<const CooSparseVectorView<T>>& v) -> Py_CooSparseVectorViewIndices {
                 return Py_CooSparseVectorViewIndices(std::in_place_type<decltype(std::declval<const std::shared_ptr<const CooSparseVectorView<T>>&>()->indices())>, v->indices());

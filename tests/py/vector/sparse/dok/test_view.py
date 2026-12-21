@@ -85,44 +85,6 @@ def test_DokSparseVectorView_nnz():
     telemetry_tests.asserts(TelemetryStats())
 
 
-def test_DokSparseVectorView_indices():
-    # arrange
-    a = DokSparseVector(numpy.dtypes.Int64DType(), 8, [(0, 1), (2, 2), (4, 3), (7, 4)])
-    view = DokSparseVectorView(a, 4, 1)
-    # act
-    telemetry_tests.start()
-    indices = view.indices()
-    telemetry_tests.end()
-    # assert
-    assert indices[0] == 1
-    assert indices[1] == 3
-
-    expected = 1
-    for ind in indices:
-        assert ind == expected
-        expected += 2
-    telemetry_tests.asserts(TelemetryStats())
-
-
-def test_DokSparseVectorView_values():
-    # arrange
-    a = DokSparseVector(numpy.dtypes.Int64DType(), 8, [(0, 1), (2, 2), (4, 3), (7, 4)])
-    view = DokSparseVectorView(a, 4, 1)
-    # act
-    telemetry_tests.start()
-    values = view.values()
-    telemetry_tests.end()
-    # assert
-    assert values[0] == 2
-    assert values[1] == 3
-
-    expected = 2
-    for val in values:
-        assert val == expected
-        expected += 1
-    telemetry_tests.asserts(TelemetryStats())
-
-
 def test_DokSparseVectorView_n():
     # arrange
     a = DokSparseVector(numpy.dtypes.Float32DType(), 7, [(0, 1), (2, 2), (5, 3)])

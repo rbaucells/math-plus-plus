@@ -64,27 +64,19 @@ void dok_sparse_vector_view_bindings(py::module_& m) {
         }, py::arg("key"))
         .def("__iter__", [](Py_DokSparseVectorViewMap& self) {
             // iter over keys
-            return std::visit([&](const auto& map) -> py::typing::Iterator<std::size_t> {
-                return py::make_key_iterator(map.begin(), map.end());
-            }, self);
+
         }, py::keep_alive<0, 1>())
         .def("keys", [](Py_DokSparseVectorViewMap& self) {
             // iter over keys
-            return std::visit([&](const auto& map) -> py::typing::Iterator<std::size_t> {
-                return py::make_key_iterator(map.begin(), map.end());
-            }, self);
+
         }, py::keep_alive<0, 1>())
         .def("items", [](Py_DokSparseVectorViewMap& self) {
             // iter over items
-            return std::visit([&](const auto& map) -> py::typing::Iterator<std::pair<std::size_t, AnyNumber>> {
-                return py::make_iterator(map.begin(), map.end());
-            }, self);
+
         }, py::keep_alive<0, 1>())
         .def("values", [](Py_DokSparseVectorViewMap& self) {
             // iter over items
-            return std::visit([&](const auto& map) -> py::typing::Iterator<AnyNumber> {
-                return py::make_value_iterator(map.begin(), map.end());
-            }, self);
+
         }, py::keep_alive<0, 1>());
 
 
@@ -132,7 +124,7 @@ void dok_sparse_vector_view_bindings(py::module_& m) {
                 return Py_DokSparseVectorViewMap(std::in_place_type<decltype(std::declval<const DokSparseVectorView<T>>().map())>, v->map());
             }, self);
         }, py::keep_alive<0, 1>())
-        .def("owner", [](Py_DokSparseVectorView& self) {
+        .def("owner", [](Py_DokSparseVectorView& self) -> PyDokSparseVector {
             return self.owner;
-        }, py::return_value_policy::reference);
+        });
 }

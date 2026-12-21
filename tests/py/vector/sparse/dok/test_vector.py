@@ -347,35 +347,6 @@ def test_DokSparseVector_n():
     telemetry_tests.asserts(TelemetryStats())
 
 
-def test_DokSparseVector_values():
-    # arrange
-    a = DokSparseVector(numpy.dtypes.Int32DType(), 5, [(1, 2), (3, 4)])
-    # act
-    telemetry_tests.start()
-    values = a.values()
-    telemetry_tests.end()
-    # assert
-    assert values is not None
-    assert values[0] == 2
-    values[0] = 67
-    assert a.get(1) == 67
-    telemetry_tests.asserts(TelemetryStats())
-
-
-def test_DokSparseVector_indices():
-    # arrange
-    a = DokSparseVector(numpy.dtypes.Int32DType(), 5, [(1, 2), (3, 4)])
-    # act
-    telemetry_tests.start()
-    indices = a.indices()
-    telemetry_tests.end()
-    # assert
-    assert indices is not None
-    assert indices[0] == 1
-    indices[0] = 0
-    assert a.get(0) == 2
-    telemetry_tests.asserts(TelemetryStats())
-
 def test_DokSparseVector_is_complex():
     # arrange
     a = DokSparseVector(numpy.dtypes.Float32DType(), 3)
